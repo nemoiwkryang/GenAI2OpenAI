@@ -1,3 +1,5 @@
+> token计数暂未支持。缓存情况、reasoning effort由于genai端情况，预计无法支持。
+
 # GenAI2OpenAI
 
 将上海科技大学 GenAI 平台接入 Claude Code、Codex CLI 等客户端的代理服务，同时提供 Anthropic Messages、OpenAI Chat Completions 与 OpenAI Responses 三种接口。
