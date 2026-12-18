@@ -54,6 +54,44 @@ curl http://127.0.0.1:5000/v1/chat/completions \
 
 如果设置了代理 API key，还需添加 `Authorization: Bearer <proxy-key>`。
 
+## TechPie 无密码登录（可选，外部依赖）
+
+除 `--token <jwt>` 与 `--keystore` 两种登录方式外，本机装有 [TechPie](https://github.com/HeZeBang/TechPie-flutter)
+桌面端并已登录的用户，可以通过外部的 [techpie-bridge](https://github.com/nemoiwkryang/techpie-bridge)
+项目实现免 JWT、免 keystore 的无密码登录：
+
+```bash
+# 1. 获取 bridge
+git clone https://github.com/nemoiwkryang/techpie-bridge
+
+# 2. 指向 bridge 的 scripts 目录
+export TECHPIE_SCRIPTS_DIR=/path/to/techpie-bridge/scripts
+
+# 3. 以 techpie 模式启动（GENAI_TOKEN=techpie）
+GENAI_TOKEN=techpie uv run main.py --port 31100
+```
+
+### 工作原理
+
+`GENAI_TOKEN=techpie` 时，登录链为：
+
+```
+gnome-keyring（TechPie 桌面端存储的校园凭据）
+  → techpie-bridge 铸造/续期 CAS TGT（ids.shanghaitech.edu.cn）
+  → TGT 向 GenAI /htk/user/login 换票
+  → 提取 JWT（仅存内存，自动刷新，不落盘、不进日志）
+```
+
+### 前提与安全模型
+
+- TechPie v1.1.1+ 已在本机登录（凭据存于 gnome-keyring Login 集合，需处于解锁状态）；
+- `GENAI_TOKEN` 支持三种模式：`techpie`（无密码，需外部 bridge）/ `eyJ...`（直接 JWT）/
+  `student_id@password`（凭据模式），后两种无需任何外部依赖；
+- techpie-bridge 只读 keyring、不回写，凭据不落盘；bridge 与本仓库相互独立，
+  凭据由 TechPie（[HeZeBang/TechPie-flutter](https://github.com/HeZeBang/TechPie-flutter)）存储；
+- 本仓库当前主分支**尚未包含** techpie 模式的代码路径（`auth/techpie_login.py` 等仍在本地开发分支），
+  在该代码合并前，上述 `GENAI_TOKEN=techpie` 用法仅在使用本地开发版时有效。
+
 ## 接口
 
 | 接口 | 路径 |
