@@ -101,3 +101,14 @@ uv run genai2openai --token <genai-jwt>
 
 生产部署使用 `genai_proxy.wsgi:app`。启动日志会打印完整 commit hash、提交时间、
 来源和脏工作区状态；Docker 镜像在构建时写入这些信息，不包含 `.git`。
+
+## 调查报告
+
+对上游 GenAI 网页端协议的逆向调查、上下文长度实测、工具调用稳定性优化与 GPT-6.2-Sol
+适配的分析文档见 [docs/investigation/INDEX.md](docs/investigation/INDEX.md)，
+变更摘要见 [docs/investigation/CHANGES.md](docs/investigation/CHANGES.md)。
+
+## Acknowledgement
+
+本项目基于 [jollyxenon/shanghaitech-genai2api](https://github.com/jollyxenon/shanghaitech-genai2api)
+的架构与实现，感谢原作者的工作。

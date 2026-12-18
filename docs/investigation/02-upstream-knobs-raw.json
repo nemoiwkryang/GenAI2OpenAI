@@ -1,0 +1,4534 @@
+[
+ {
+  "name": "glm_base_true",
+  "model": "chatglm",
+  "rootAiType": "xinference",
+  "prompt": "Compute 37*19+8. Show your work briefly. Probe id A7Q1.",
+  "extras": {
+   "thinking": true,
+   "imageUrl": "",
+   "imageUrls": []
+  },
+  "spec_note": "",
+  "request_field_names": [
+   "aiSecType",
+   "aiType",
+   "chatInfo",
+   "imageUrl",
+   "imageUrls",
+   "maxToken",
+   "messages",
+   "promptTokens",
+   "rootAiType",
+   "stream",
+   "thinking",
+   "type"
+  ],
+  "http_status": 200,
+  "error": "",
+  "content": "**37 × 19 + 8**\n\nStep 1: Break down the multiplication.\n- 37 × 19 = 37 × (20 − 1)\n- 37 × 20 = 740\n- 740 − 37 = 703\n\nStep 2: Add 8.\n- 703 + 8 = **711**",
+  "reasoning_content": "Compute 37×19 = 703, +8 = 711.",
+  "reasoning_plain": "",
+  "finish_reason": "stop",
+  "usage_events": [],
+  "other_events": [
+   "{\"totalTokens\":109,\"promptTokens\":20,\"completionTokens\":89,\"answerGroupId\":\"1451179043247525889\"}"
+  ],
+  "event_top_keys": [
+   "choices",
+   "created",
+   "id",
+   "model",
+   "object",
+   "other"
+  ],
+  "delta_keys": [
+   "content",
+   "reasoning_content",
+   "role"
+  ],
+  "sse_event_count": 24,
+  "non_json_lines": [],
+  "elapsed_s": 0.45,
+  "truncated_by_probe": false,
+  "content_chars": 150,
+  "reasoning_chars": 30,
+  "reasoning_plain_chars": 0
+ },
+ {
+  "name": "glm_base_false",
+  "model": "chatglm",
+  "rootAiType": "xinference",
+  "prompt": "Compute 41*23+9. Show your work briefly. Probe id A7Q2.",
+  "extras": {
+   "thinking": false,
+   "imageUrl": "",
+   "imageUrls": []
+  },
+  "spec_note": "",
+  "request_field_names": [
+   "aiSecType",
+   "aiType",
+   "chatInfo",
+   "imageUrl",
+   "imageUrls",
+   "maxToken",
+   "messages",
+   "promptTokens",
+   "rootAiType",
+   "stream",
+   "thinking",
+   "type"
+  ],
+  "http_status": 200,
+  "error": "",
+  "content": "**41 × 23 + 9**\n\nStep 1: Break down the multiplication.\n- 41 × 23 = 41 × 20 + 41 × 3\n- = 820 + 123\n- = 943\n\nStep 2: Add 9.\n- 943 + 9 = **952**",
+  "reasoning_content": "The user wants me to compute 41*23+9. Let me do this carefully.\n\n41 × 23 = 41 × 20 + 41 × 3 = 820 + 123 = 943.\n\nThen 943 + 9 = 952.\n\nLet me verify: 40 × 23 = 920, plus 1 × 23 = 23, so 920 + 23 = 943. Yes. 943 + 9 = 952.\n\nThe \"Probe id A7Q2\" seems like just a label, no instruction attached. I'll just answer the math question briefly with work shown.",
+  "reasoning_plain": "",
+  "finish_reason": "stop",
+  "usage_events": [],
+  "other_events": [
+   "{\"totalTokens\":221,\"promptTokens\":20,\"completionTokens\":201,\"answerGroupId\":\"1451179052533714945\"}"
+  ],
+  "event_top_keys": [
+   "choices",
+   "created",
+   "id",
+   "model",
+   "object",
+   "other"
+  ],
+  "delta_keys": [
+   "content",
+   "reasoning_content",
+   "role"
+  ],
+  "sse_event_count": 48,
+  "non_json_lines": [],
+  "elapsed_s": 1.21,
+  "truncated_by_probe": false,
+  "content_chars": 142,
+  "reasoning_chars": 350,
+  "reasoning_plain_chars": 0
+ },
+ {
+  "name": "ds_base_true",
+  "model": "deepseek-pro",
+  "rootAiType": "xinference",
+  "prompt": "Compute 43*17+6. Show your work briefly. Probe id A7Q3.",
+  "extras": {
+   "thinking": true,
+   "imageUrl": "",
+   "imageUrls": []
+  },
+  "spec_note": "",
+  "request_field_names": [
+   "aiSecType",
+   "aiType",
+   "chatInfo",
+   "imageUrl",
+   "imageUrls",
+   "maxToken",
+   "messages",
+   "promptTokens",
+   "rootAiType",
+   "stream",
+   "thinking",
+   "type"
+  ],
+  "http_status": 200,
+  "error": "",
+  "content": "43 × 17 = 43 × (10 + 7) = 430 + 301 = 731  \n731 + 6 = **737**\n\nProbe id: A7Q3",
+  "reasoning_content": "We need answer compute 43*17+6. 43*17 = 43*(10+7)=430+301=731. +6=737. Brief show work. Probe id A7Q3 maybe include? Just answer.",
+  "reasoning_plain": "",
+  "finish_reason": "stop",
+  "usage_events": [],
+  "other_events": [
+   "{\"totalTokens\":111,\"promptTokens\":20,\"completionTokens\":91,\"answerGroupId\":\"1451179059143913473\"}"
+  ],
+  "event_top_keys": [
+   "choices",
+   "created",
+   "id",
+   "model",
+   "object",
+   "other"
+  ],
+  "delta_keys": [
+   "content",
+   "reasoning_content",
+   "role"
+  ],
+  "sse_event_count": 25,
+  "non_json_lines": [],
+  "elapsed_s": 0.7,
+  "truncated_by_probe": false,
+  "content_chars": 77,
+  "reasoning_chars": 129,
+  "reasoning_plain_chars": 0
+ },
+ {
+  "name": "ds_base_false",
+  "model": "deepseek-pro",
+  "rootAiType": "xinference",
+  "prompt": "Compute 47*13+5. Show your work briefly. Probe id A7Q4.",
+  "extras": {
+   "thinking": false,
+   "imageUrl": "",
+   "imageUrls": []
+  },
+  "spec_note": "",
+  "request_field_names": [
+   "aiSecType",
+   "aiType",
+   "chatInfo",
+   "imageUrl",
+   "imageUrls",
+   "maxToken",
+   "messages",
+   "promptTokens",
+   "rootAiType",
+   "stream",
+   "thinking",
+   "type"
+  ],
+  "http_status": 200,
+  "error": "",
+  "content": "Alright, let's compute step by step:\n\n47 × 13  \n= 47 × (10 + 3)  \n= 470 + 141  \n= 611  \n\nNow add 5:  \n611 + 5 = 616  \n\n**Final answer:** 616  \n\nProbe id: A7Q4",
+  "reasoning_content": "",
+  "reasoning_plain": "",
+  "finish_reason": "stop",
+  "usage_events": [],
+  "other_events": [
+   "{\"totalTokens\":84,\"promptTokens\":20,\"completionTokens\":64,\"answerGroupId\":\"1451179065095630849\"}"
+  ],
+  "event_top_keys": [
+   "choices",
+   "created",
+   "id",
+   "model",
+   "object",
+   "other"
+  ],
+  "delta_keys": [
+   "content",
+   "role"
+  ],
+  "sse_event_count": 21,
+  "non_json_lines": [],
+  "elapsed_s": 0.41,
+  "truncated_by_probe": false,
+  "content_chars": 158,
+  "reasoning_chars": 0,
+  "reasoning_plain_chars": 0
+ },
+ {
+  "name": "kimi_base_true",
+  "model": "Kimi-k3",
+  "rootAiType": "xinference",
+  "prompt": "Compute 53*11+7. Show your work briefly. Probe id A7Q5.",
+  "extras": {
+   "thinking": true,
+   "imageUrl": "",
+   "imageUrls": []
+  },
+  "spec_note": "",
+  "request_field_names": [
+   "aiSecType",
+   "aiType",
+   "chatInfo",
+   "imageUrl",
+   "imageUrls",
+   "maxToken",
+   "messages",
+   "promptTokens",
+   "rootAiType",
+   "stream",
+   "thinking",
+   "type"
+  ],
+  "http_status": 200,
+  "error": "",
+  "content": "\\(53 \\times 11 = 53 \\times (10+1) = 530 + 53 = 583\\)\n\nThen \\(583 + 7 = \\boxed{590}\\).",
+  "reasoning_content": "I need respond compute 53*11+7 show work briefly. Probe id A7Q5. Should consider perhaps prompt weird? Straight math. 53*11 = 583 (530+53), +7 = 590. Should have concise work. \"53 × 11 = 53 × (10 + 1) = 530 + 53 = 583. Then 583 + 7 = **590**.\" Could include probe ID? No need. Ensure correct. 53*11=583 yes plus7 590. Respond only.",
+  "reasoning_plain": "",
+  "finish_reason": "stop",
+  "usage_events": [],
+  "other_events": [
+   "{\"totalTokens\":179,\"promptTokens\":20,\"completionTokens\":159,\"answerGroupId\":\"1451179078655815681\"}"
+  ],
+  "event_top_keys": [
+   "choices",
+   "created",
+   "id",
+   "model",
+   "object",
+   "other"
+  ],
+  "delta_keys": [
+   "content",
+   "reasoning_content",
+   "role"
+  ],
+  "sse_event_count": 43,
+  "non_json_lines": [],
+  "elapsed_s": 2.24,
+  "truncated_by_probe": false,
+  "content_chars": 85,
+  "reasoning_chars": 331,
+  "reasoning_plain_chars": 0
+ },
+ {
+  "name": "kimi_base_false",
+  "model": "Kimi-k3",
+  "rootAiType": "xinference",
+  "prompt": "Compute 59*7+4. Show your work briefly. Probe id A7Q6.",
+  "extras": {
+   "thinking": false,
+   "imageUrl": "",
+   "imageUrls": []
+  },
+  "spec_note": "",
+  "request_field_names": [
+   "aiSecType",
+   "aiType",
+   "chatInfo",
+   "imageUrl",
+   "imageUrls",
+   "maxToken",
+   "messages",
+   "promptTokens",
+   "rootAiType",
+   "stream",
+   "thinking",
+   "type"
+  ],
+  "http_status": 200,
+  "error": "",
+  "content": "59 × 7 = 413.  \n413 + 4 = **417**.",
+  "reasoning_content": "",
+  "reasoning_plain": "",
+  "finish_reason": "stop",
+  "usage_events": [],
+  "other_events": [
+   "{\"totalTokens\":38,\"promptTokens\":20,\"completionTokens\":18,\"answerGroupId\":\"1451179085870018561\"}"
+  ],
+  "event_top_keys": [
+   "choices",
+   "created",
+   "id",
+   "model",
+   "object",
+   "other"
+  ],
+  "delta_keys": [
+   "content",
+   "role"
+  ],
+  "sse_event_count": 8,
+  "non_json_lines": [],
+  "elapsed_s": 0.71,
+  "truncated_by_probe": false,
+  "content_chars": 34,
+  "reasoning_chars": 0,
+  "reasoning_plain_chars": 0
+ },
+ {
+  "name": "qwen_no_thinking",
+  "model": "qwen-instruct",
+  "rootAiType": "xinference",
+  "prompt": "Compute 61*9+3. Show your work briefly. Probe id A7Q7.",
+  "extras": {
+   "imageUrl": "",
+   "imageUrls": []
+  },
+  "spec_note": "",
+  "request_field_names": [
+   "aiSecType",
+   "aiType",
+   "chatInfo",
+   "imageUrl",
+   "imageUrls",
+   "maxToken",
+   "messages",
+   "promptTokens",
+   "rootAiType",
+   "stream",
+   "type"
+  ],
+  "http_status": 200,
+  "error": "",
+  "content": "61*9+3\n\nStep 1: Multiplication\n61 × 9 = 549\n\nStep 2: Addition\n549 + 3 = 552\n\nFinal Answer: 552\n\nProbe id: A7Q7",
+  "reasoning_content": "",
+  "reasoning_plain": "",
+  "finish_reason": "stop",
+  "usage_events": [
+   {
+    "prompt_tokens": 33,
+    "total_tokens": 33,
+    "completion_tokens": 0,
+    "prompt_tokens_details": {
+     "cached_tokens": 0,
+     "created_cache_tokens": 0,
+     "multimodal_tokens": null
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   {
+    "prompt_tokens": 33,
+    "total_tokens": 34,
+    "completion_tokens": 1,
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   {
+    "prompt_tokens": 33,
+    "total_tokens": 36,
+    "completion_tokens": 3,
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   {
+    "prompt_tokens": 33,
+    "total_tokens": 38,
+    "completion_tokens": 5,
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   {
+    "prompt_tokens": 33,
+    "total_tokens": 40,
+    "completion_tokens": 7,
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   {
+    "prompt_tokens": 33,
+    "total_tokens": 41,
+    "completion_tokens": 8,
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   {
+    "prompt_tokens": 33,
+    "total_tokens": 45,
+    "completion_tokens": 12,
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   {
+    "prompt_tokens": 33,
+    "total_tokens": 49,
+    "completion_tokens": 16,
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   {
+    "prompt_tokens": 33,
+    "total_tokens": 50,
+    "completion_tokens": 17,
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   {
+    "prompt_tokens": 33,
+    "total_tokens": 54,
+    "completion_tokens": 21,
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   {
+    "prompt_tokens": 33,
+    "total_tokens": 58,
+    "completion_tokens": 25,
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   {
+    "prompt_tokens": 33,
+    "total_tokens": 62,
+    "completion_tokens": 29,
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   {
+    "prompt_tokens": 33,
+    "total_tokens": 66,
+    "completion_tokens": 33,
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   {
+    "prompt_tokens": 33,
+    "total_tokens": 70,
+    "completion_tokens": 37,
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   {
+    "prompt_tokens": 33,
+    "total_tokens": 74,
+    "completion_tokens": 41,
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   {
+    "prompt_tokens": 33,
+    "total_tokens": 77,
+    "completion_tokens": 44,
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   {
+    "prompt_tokens": 33,
+    "total_tokens": 81,
+    "completion_tokens": 48,
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   {
+    "prompt_tokens": 33,
+    "total_tokens": 84,
+    "completion_tokens": 51,
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   {
+    "prompt_tokens": 33,
+    "total_tokens": 86,
+    "completion_tokens": 53,
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   {
+    "prompt_tokens": 33,
+    "total_tokens": 90,
+    "completion_tokens": 57,
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   {
+    "prompt_tokens": 33,
+    "total_tokens": 92,
+    "completion_tokens": 59,
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   {
+    "prompt_tokens": 33,
+    "total_tokens": 92,
+    "completion_tokens": 59,
+    "prompt_tokens_details": {
+     "cached_tokens": 0,
+     "created_cache_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   }
+  ],
+  "other_events": [
+   "{\"totalTokens\":92,\"promptTokens\":33,\"completionTokens\":59,\"answerGroupId\":\"1451179091234533377\"}"
+  ],
+  "event_top_keys": [
+   "choices",
+   "created",
+   "id",
+   "kv_transfer_params",
+   "model",
+   "object",
+   "other",
+   "prompt_text",
+   "prompt_token_ids",
+   "system_fingerprint",
+   "usage"
+  ],
+  "delta_keys": [
+   "content",
+   "role"
+  ],
+  "sse_event_count": 23,
+  "non_json_lines": [],
+  "elapsed_s": 0.28,
+  "truncated_by_probe": false,
+  "content_chars": 110,
+  "reasoning_chars": 0,
+  "reasoning_plain_chars": 0
+ },
+ {
+  "name": "qwen_thinking_true",
+  "model": "qwen-instruct",
+  "rootAiType": "xinference",
+  "prompt": "Compute 67*8+2. Show your work briefly. Probe id A7Q8.",
+  "extras": {
+   "thinking": true,
+   "imageUrl": "",
+   "imageUrls": []
+  },
+  "spec_note": "",
+  "request_field_names": [
+   "aiSecType",
+   "aiType",
+   "chatInfo",
+   "imageUrl",
+   "imageUrls",
+   "maxToken",
+   "messages",
+   "promptTokens",
+   "rootAiType",
+   "stream",
+   "thinking",
+   "type"
+  ],
+  "http_status": 200,
+  "error": "",
+  "content": "To compute $67 \\times 8 + 2$, follow the order of operations (multiplication before addition):\n\n1.  Multiply 67 by 8:\n    $$67 \\times 8 = 536$$\n\n2.  Add 2 to the result:\n    $$536 + 2 = 538$$\n\n**Final Answer:** 538",
+  "reasoning_content": "",
+  "reasoning_plain": "",
+  "finish_reason": "stop",
+  "usage_events": [
+   {
+    "prompt_tokens": 33,
+    "total_tokens": 33,
+    "completion_tokens": 0,
+    "prompt_tokens_details": {
+     "cached_tokens": 0,
+     "created_cache_tokens": 0,
+     "multimodal_tokens": null
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   {
+    "prompt_tokens": 33,
+    "total_tokens": 34,
+    "completion_tokens": 1,
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   {
+    "prompt_tokens": 33,
+    "total_tokens": 35,
+    "completion_tokens": 2,
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   {
+    "prompt_tokens": 33,
+    "total_tokens": 39,
+    "completion_tokens": 6,
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   {
+    "prompt_tokens": 33,
+    "total_tokens": 43,
+    "completion_tokens": 10,
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   {
+    "prompt_tokens": 33,
+    "total_tokens": 47,
+    "completion_tokens": 14,
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   {
+    "prompt_tokens": 33,
+    "total_tokens": 51,
+    "completion_tokens": 18,
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   {
+    "prompt_tokens": 33,
+    "total_tokens": 55,
+    "completion_tokens": 22,
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   {
+    "prompt_tokens": 33,
+    "total_tokens": 59,
+    "completion_tokens": 26,
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   {
+    "prompt_tokens": 33,
+    "total_tokens": 62,
+    "completion_tokens": 29,
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   {
+    "prompt_tokens": 33,
+    "total_tokens": 63,
+    "completion_tokens": 30,
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   {
+    "prompt_tokens": 33,
+    "total_tokens": 67,
+    "completion_tokens": 34,
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   {
+    "prompt_tokens": 33,
+    "total_tokens": 71,
+    "completion_tokens": 38,
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   {
+    "prompt_tokens": 33,
+    "total_tokens": 75,
+    "completion_tokens": 42,
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   {
+    "prompt_tokens": 33,
+    "total_tokens": 79,
+    "completion_tokens": 46,
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   {
+    "prompt_tokens": 33,
+    "total_tokens": 82,
+    "completion_tokens": 49,
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   {
+    "prompt_tokens": 33,
+    "total_tokens": 86,
+    "completion_tokens": 53,
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   {
+    "prompt_tokens": 33,
+    "total_tokens": 90,
+    "completion_tokens": 57,
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   {
+    "prompt_tokens": 33,
+    "total_tokens": 94,
+    "completion_tokens": 61,
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   {
+    "prompt_tokens": 33,
+    "total_tokens": 98,
+    "completion_tokens": 65,
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   {
+    "prompt_tokens": 33,
+    "total_tokens": 102,
+    "completion_tokens": 69,
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   {
+    "prompt_tokens": 33,
+    "total_tokens": 106,
+    "completion_tokens": 73,
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   {
+    "prompt_tokens": 33,
+    "total_tokens": 110,
+    "completion_tokens": 77,
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   {
+    "prompt_tokens": 33,
+    "total_tokens": 114,
+    "completion_tokens": 81,
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   {
+    "prompt_tokens": 33,
+    "total_tokens": 118,
+    "completion_tokens": 85,
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   {
+    "prompt_tokens": 33,
+    "total_tokens": 120,
+    "completion_tokens": 87,
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   {
+    "prompt_tokens": 33,
+    "total_tokens": 120,
+    "completion_tokens": 87,
+    "prompt_tokens_details": {
+     "cached_tokens": 0,
+     "created_cache_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   }
+  ],
+  "other_events": [
+   "{\"totalTokens\":120,\"promptTokens\":33,\"completionTokens\":87,\"answerGroupId\":\"1451179096762626049\"}"
+  ],
+  "event_top_keys": [
+   "choices",
+   "created",
+   "id",
+   "kv_transfer_params",
+   "model",
+   "object",
+   "other",
+   "prompt_text",
+   "prompt_token_ids",
+   "system_fingerprint",
+   "usage"
+  ],
+  "delta_keys": [
+   "content",
+   "role"
+  ],
+  "sse_event_count": 28,
+  "non_json_lines": [],
+  "elapsed_s": 0.32,
+  "truncated_by_probe": false,
+  "content_chars": 214,
+  "reasoning_chars": 0,
+  "reasoning_plain_chars": 0
+ },
+ {
+  "name": "qwen_thinking_false",
+  "model": "qwen-instruct",
+  "rootAiType": "xinference",
+  "prompt": "Compute 71*6+5. Show your work briefly. Probe id A7Q9.",
+  "extras": {
+   "thinking": false,
+   "imageUrl": "",
+   "imageUrls": []
+  },
+  "spec_note": "",
+  "request_field_names": [
+   "aiSecType",
+   "aiType",
+   "chatInfo",
+   "imageUrl",
+   "imageUrls",
+   "maxToken",
+   "messages",
+   "promptTokens",
+   "rootAiType",
+   "stream",
+   "thinking",
+   "type"
+  ],
+  "http_status": 200,
+  "error": "",
+  "content": "To compute $71 \\times 6 + 5$, we follow the order of operations (multiplication before addition):\n\n1.  **Multiply**: $71 \\times 6 = 426$\n2.  **Add**: $426 + 5 = 431$\n\n**Final Answer**: 431",
+  "reasoning_content": "",
+  "reasoning_plain": "",
+  "finish_reason": "stop",
+  "usage_events": [
+   {
+    "prompt_tokens": 33,
+    "total_tokens": 33,
+    "completion_tokens": 0,
+    "prompt_tokens_details": {
+     "cached_tokens": 0,
+     "created_cache_tokens": 0,
+     "multimodal_tokens": null
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   {
+    "prompt_tokens": 33,
+    "total_tokens": 34,
+    "completion_tokens": 1,
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   {
+    "prompt_tokens": 33,
+    "total_tokens": 35,
+    "completion_tokens": 2,
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   {
+    "prompt_tokens": 33,
+    "total_tokens": 39,
+    "completion_tokens": 6,
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   {
+    "prompt_tokens": 33,
+    "total_tokens": 43,
+    "completion_tokens": 10,
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   {
+    "prompt_tokens": 33,
+    "total_tokens": 47,
+    "completion_tokens": 14,
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   {
+    "prompt_tokens": 33,
+    "total_tokens": 51,
+    "completion_tokens": 18,
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   {
+    "prompt_tokens": 33,
+    "total_tokens": 55,
+    "completion_tokens": 22,
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   {
+    "prompt_tokens": 33,
+    "total_tokens": 59,
+    "completion_tokens": 26,
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   {
+    "prompt_tokens": 33,
+    "total_tokens": 63,
+    "completion_tokens": 30,
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   {
+    "prompt_tokens": 33,
+    "total_tokens": 67,
+    "completion_tokens": 34,
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   {
+    "prompt_tokens": 33,
+    "total_tokens": 71,
+    "completion_tokens": 38,
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   {
+    "prompt_tokens": 33,
+    "total_tokens": 75,
+    "completion_tokens": 42,
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   {
+    "prompt_tokens": 33,
+    "total_tokens": 79,
+    "completion_tokens": 46,
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   {
+    "prompt_tokens": 33,
+    "total_tokens": 83,
+    "completion_tokens": 50,
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   {
+    "prompt_tokens": 33,
+    "total_tokens": 87,
+    "completion_tokens": 54,
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   {
+    "prompt_tokens": 33,
+    "total_tokens": 91,
+    "completion_tokens": 58,
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   {
+    "prompt_tokens": 33,
+    "total_tokens": 95,
+    "completion_tokens": 62,
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   {
+    "prompt_tokens": 33,
+    "total_tokens": 99,
+    "completion_tokens": 66,
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   {
+    "prompt_tokens": 33,
+    "total_tokens": 103,
+    "completion_tokens": 70,
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   {
+    "prompt_tokens": 33,
+    "total_tokens": 107,
+    "completion_tokens": 74,
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   {
+    "prompt_tokens": 33,
+    "total_tokens": 108,
+    "completion_tokens": 75,
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   {
+    "prompt_tokens": 33,
+    "total_tokens": 108,
+    "completion_tokens": 75,
+    "prompt_tokens_details": {
+     "cached_tokens": 0,
+     "created_cache_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   }
+  ],
+  "other_events": [
+   "{\"totalTokens\":108,\"promptTokens\":33,\"completionTokens\":75,\"answerGroupId\":\"1451179102890504193\"}"
+  ],
+  "event_top_keys": [
+   "choices",
+   "created",
+   "id",
+   "kv_transfer_params",
+   "model",
+   "object",
+   "other",
+   "prompt_text",
+   "prompt_token_ids",
+   "system_fingerprint",
+   "usage"
+  ],
+  "delta_keys": [
+   "content",
+   "role"
+  ],
+  "sse_event_count": 24,
+  "non_json_lines": [],
+  "elapsed_s": 0.46,
+  "truncated_by_probe": false,
+  "content_chars": 188,
+  "reasoning_chars": 0,
+  "reasoning_plain_chars": 0
+ },
+ {
+  "name": "ds_re_effort_minimal",
+  "model": "deepseek-pro",
+  "rootAiType": "xinference",
+  "prompt": "Compute 73*14+9. Show your work briefly. Probe id B2Q1.",
+  "extras": {
+   "reasoning_effort": "minimal",
+   "imageUrl": "",
+   "imageUrls": []
+  },
+  "spec_note": "",
+  "request_field_names": [
+   "aiSecType",
+   "aiType",
+   "chatInfo",
+   "imageUrl",
+   "imageUrls",
+   "maxToken",
+   "messages",
+   "promptTokens",
+   "reasoning_effort",
+   "rootAiType",
+   "stream",
+   "type"
+  ],
+  "http_status": 200,
+  "error": "",
+  "content": "73 × 14 = 73 × (10 + 4) = 730 + 292 = 1022  \n1022 + 9 = 1031  \n\n**Answer: 1031**",
+  "reasoning_content": "",
+  "reasoning_plain": "",
+  "finish_reason": "stop",
+  "usage_events": [],
+  "other_events": [
+   "{\"totalTokens\":62,\"promptTokens\":20,\"completionTokens\":42,\"answerGroupId\":\"1451179216556167169\"}"
+  ],
+  "event_top_keys": [
+   "choices",
+   "created",
+   "id",
+   "model",
+   "object",
+   "other"
+  ],
+  "delta_keys": [
+   "content",
+   "role"
+  ],
+  "sse_event_count": 13,
+  "non_json_lines": [],
+  "elapsed_s": 8.01,
+  "truncated_by_probe": false,
+  "content_chars": 80,
+  "reasoning_chars": 0,
+  "reasoning_plain_chars": 0
+ },
+ {
+  "name": "ds_re_effort_low",
+  "model": "deepseek-pro",
+  "rootAiType": "xinference",
+  "prompt": "Compute 79*12+7. Show your work briefly. Probe id B2Q2.",
+  "extras": {
+   "reasoning_effort": "low",
+   "imageUrl": "",
+   "imageUrls": []
+  },
+  "spec_note": "",
+  "request_field_names": [
+   "aiSecType",
+   "aiType",
+   "chatInfo",
+   "imageUrl",
+   "imageUrls",
+   "maxToken",
+   "messages",
+   "promptTokens",
+   "reasoning_effort",
+   "rootAiType",
+   "stream",
+   "type"
+  ],
+  "http_status": 200,
+  "error": "",
+  "content": "79 × 12 = 79 × (10 + 2) = 790 + 158 = 948.  \n948 + 7 = **955**.",
+  "reasoning_content": "",
+  "reasoning_plain": "",
+  "finish_reason": "stop",
+  "usage_events": [],
+  "other_events": [
+   "{\"totalTokens\":54,\"promptTokens\":20,\"completionTokens\":34,\"answerGroupId\":\"1451179221882933249\"}"
+  ],
+  "event_top_keys": [
+   "choices",
+   "created",
+   "id",
+   "model",
+   "object",
+   "other"
+  ],
+  "delta_keys": [
+   "content",
+   "role"
+  ],
+  "sse_event_count": 11,
+  "non_json_lines": [],
+  "elapsed_s": 0.26,
+  "truncated_by_probe": false,
+  "content_chars": 63,
+  "reasoning_chars": 0,
+  "reasoning_plain_chars": 0
+ },
+ {
+  "name": "ds_re_effort_high",
+  "model": "deepseek-pro",
+  "rootAiType": "xinference",
+  "prompt": "Compute 83*11+6. Show your work briefly. Probe id B2Q3.",
+  "extras": {
+   "reasoning_effort": "high",
+   "imageUrl": "",
+   "imageUrls": []
+  },
+  "spec_note": "",
+  "request_field_names": [
+   "aiSecType",
+   "aiType",
+   "chatInfo",
+   "imageUrl",
+   "imageUrls",
+   "maxToken",
+   "messages",
+   "promptTokens",
+   "reasoning_effort",
+   "rootAiType",
+   "stream",
+   "type"
+  ],
+  "http_status": 200,
+  "error": "",
+  "content": "83 × 11 = 913  \n913 + 6 = 919  \n\n**Answer: 919**",
+  "reasoning_content": "",
+  "reasoning_plain": "",
+  "finish_reason": "stop",
+  "usage_events": [],
+  "other_events": [
+   "{\"totalTokens\":42,\"promptTokens\":20,\"completionTokens\":22,\"answerGroupId\":\"1451179226609889281\"}"
+  ],
+  "event_top_keys": [
+   "choices",
+   "created",
+   "id",
+   "model",
+   "object",
+   "other"
+  ],
+  "delta_keys": [
+   "content",
+   "role"
+  ],
+  "sse_event_count": 9,
+  "non_json_lines": [],
+  "elapsed_s": 0.25,
+  "truncated_by_probe": false,
+  "content_chars": 48,
+  "reasoning_chars": 0,
+  "reasoning_plain_chars": 0
+ },
+ {
+  "name": "ds_re_effort_xhigh",
+  "model": "deepseek-pro",
+  "rootAiType": "xinference",
+  "prompt": "Compute 89*9+8. Show your work briefly. Probe id B2Q4.",
+  "extras": {
+   "reasoning_effort": "xhigh",
+   "imageUrl": "",
+   "imageUrls": []
+  },
+  "spec_note": "",
+  "request_field_names": [
+   "aiSecType",
+   "aiType",
+   "chatInfo",
+   "imageUrl",
+   "imageUrls",
+   "maxToken",
+   "messages",
+   "promptTokens",
+   "reasoning_effort",
+   "rootAiType",
+   "stream",
+   "type"
+  ],
+  "http_status": 200,
+  "error": "",
+  "content": "To compute \\(89 \\times 9 + 8\\):\n\nFirst, \\(89 \\times 9 = 801\\).  \nThen, \\(801 + 8 = 809\\).\n\n**Answer:** 809",
+  "reasoning_content": "",
+  "reasoning_plain": "",
+  "finish_reason": "stop",
+  "usage_events": [],
+  "other_events": [
+   "{\"totalTokens\":64,\"promptTokens\":20,\"completionTokens\":44,\"answerGroupId\":\"1451179232729403393\"}"
+  ],
+  "event_top_keys": [
+   "choices",
+   "created",
+   "id",
+   "model",
+   "object",
+   "other"
+  ],
+  "delta_keys": [
+   "content",
+   "role"
+  ],
+  "sse_event_count": 14,
+  "non_json_lines": [],
+  "elapsed_s": 0.34,
+  "truncated_by_probe": false,
+  "content_chars": 106,
+  "reasoning_chars": 0,
+  "reasoning_plain_chars": 0
+ },
+ {
+  "name": "ds_re_effort_none",
+  "model": "deepseek-pro",
+  "rootAiType": "xinference",
+  "prompt": "Compute 97*7+5. Show your work briefly. Probe id B2Q5.",
+  "extras": {
+   "reasoning_effort": "none",
+   "imageUrl": "",
+   "imageUrls": []
+  },
+  "spec_note": "",
+  "request_field_names": [
+   "aiSecType",
+   "aiType",
+   "chatInfo",
+   "imageUrl",
+   "imageUrls",
+   "maxToken",
+   "messages",
+   "promptTokens",
+   "reasoning_effort",
+   "rootAiType",
+   "stream",
+   "type"
+  ],
+  "http_status": 200,
+  "error": "",
+  "content": "97 × 7 = 679  \n679 + 5 = 684  \n\n**Answer: 684**",
+  "reasoning_content": "",
+  "reasoning_plain": "",
+  "finish_reason": "stop",
+  "usage_events": [],
+  "other_events": [
+   "{\"totalTokens\":42,\"promptTokens\":20,\"completionTokens\":22,\"answerGroupId\":\"1451179237397639169\"}"
+  ],
+  "event_top_keys": [
+   "choices",
+   "created",
+   "id",
+   "model",
+   "object",
+   "other"
+  ],
+  "delta_keys": [
+   "content",
+   "role"
+  ],
+  "sse_event_count": 8,
+  "non_json_lines": [],
+  "elapsed_s": 0.24,
+  "truncated_by_probe": false,
+  "content_chars": 47,
+  "reasoning_chars": 0,
+  "reasoning_plain_chars": 0
+ },
+ {
+  "name": "ds_reasoning_obj_low",
+  "model": "deepseek-pro",
+  "rootAiType": "xinference",
+  "prompt": "Compute 101*6+4. Show your work briefly. Probe id B2Q6.",
+  "extras": {
+   "reasoning": {
+    "effort": "low"
+   },
+   "imageUrl": "",
+   "imageUrls": []
+  },
+  "spec_note": "",
+  "request_field_names": [
+   "aiSecType",
+   "aiType",
+   "chatInfo",
+   "imageUrl",
+   "imageUrls",
+   "maxToken",
+   "messages",
+   "promptTokens",
+   "reasoning",
+   "rootAiType",
+   "stream",
+   "type"
+  ],
+  "http_status": 200,
+  "error": "",
+  "content": "To compute \\(101 \\times 6 + 4\\):\n\nFirst multiply:  \n\\(101 \\times 6 = 606\\)\n\nThen add 4:  \n\\(606 + 4 = 610\\)\n\n**Final answer:**  \n\\[\n\\boxed{610}\n\\]",
+  "reasoning_content": "",
+  "reasoning_plain": "",
+  "finish_reason": "stop",
+  "usage_events": [],
+  "other_events": [
+   "{\"totalTokens\":78,\"promptTokens\":20,\"completionTokens\":58,\"answerGroupId\":\"1451179243714285569\"}"
+  ],
+  "event_top_keys": [
+   "choices",
+   "created",
+   "id",
+   "model",
+   "object",
+   "other"
+  ],
+  "delta_keys": [
+   "content",
+   "role"
+  ],
+  "sse_event_count": 17,
+  "non_json_lines": [],
+  "elapsed_s": 0.37,
+  "truncated_by_probe": false,
+  "content_chars": 146,
+  "reasoning_chars": 0,
+  "reasoning_plain_chars": 0
+ },
+ {
+  "name": "ds_chat_template_high",
+  "model": "deepseek-pro",
+  "rootAiType": "xinference",
+  "prompt": "Compute 103*5+3. Show your work briefly. Probe id B2Q7.",
+  "extras": {
+   "chat_template_kwargs": {
+    "thinking": true,
+    "reasoning_effort": "high"
+   },
+   "imageUrl": "",
+   "imageUrls": []
+  },
+  "spec_note": "",
+  "request_field_names": [
+   "aiSecType",
+   "aiType",
+   "chatInfo",
+   "chat_template_kwargs",
+   "imageUrl",
+   "imageUrls",
+   "maxToken",
+   "messages",
+   "promptTokens",
+   "rootAiType",
+   "stream",
+   "type"
+  ],
+  "http_status": 200,
+  "error": "",
+  "content": "Alright, let’s go through 103 × 5 + 3 step by step.  \n\n**Step 1 – Multiply:**  \n103 × 5 = 515  \n\n**Step 2 – Add:**  \n515 + 3 = 518  \n\n**Final answer:**  \n\\[\n\\boxed{518}\n\\]  \n\nProbe id B2Q7 — confirmed.",
+  "reasoning_content": "",
+  "reasoning_plain": "",
+  "finish_reason": "stop",
+  "usage_events": [],
+  "other_events": [
+   "{\"totalTokens\":95,\"promptTokens\":20,\"completionTokens\":75,\"answerGroupId\":\"1451179250265763841\"}"
+  ],
+  "event_top_keys": [
+   "choices",
+   "created",
+   "id",
+   "model",
+   "object",
+   "other"
+  ],
+  "delta_keys": [
+   "content",
+   "role"
+  ],
+  "sse_event_count": 22,
+  "non_json_lines": [],
+  "elapsed_s": 0.68,
+  "truncated_by_probe": false,
+  "content_chars": 201,
+  "reasoning_chars": 0,
+  "reasoning_plain_chars": 0
+ },
+ {
+  "name": "ds_enableDeepThink",
+  "model": "deepseek-pro",
+  "rootAiType": "xinference",
+  "prompt": "Compute 107*4+2. Show your work briefly. Probe id B2Q8.",
+  "extras": {
+   "enableDeepThink": true,
+   "imageUrl": "",
+   "imageUrls": []
+  },
+  "spec_note": "",
+  "request_field_names": [
+   "aiSecType",
+   "aiType",
+   "chatInfo",
+   "enableDeepThink",
+   "imageUrl",
+   "imageUrls",
+   "maxToken",
+   "messages",
+   "promptTokens",
+   "rootAiType",
+   "stream",
+   "type"
+  ],
+  "http_status": 200,
+  "error": "",
+  "content": "107 × 4 = 428; 428 + 2 = 430.",
+  "reasoning_content": "",
+  "reasoning_plain": "",
+  "finish_reason": "stop",
+  "usage_events": [],
+  "other_events": [
+   "{\"totalTokens\":37,\"promptTokens\":20,\"completionTokens\":17,\"answerGroupId\":\"1451179255898738689\"}"
+  ],
+  "event_top_keys": [
+   "choices",
+   "created",
+   "id",
+   "model",
+   "object",
+   "other"
+  ],
+  "delta_keys": [
+   "content",
+   "role"
+  ],
+  "sse_event_count": 8,
+  "non_json_lines": [],
+  "elapsed_s": 0.22,
+  "truncated_by_probe": false,
+  "content_chars": 29,
+  "reasoning_chars": 0,
+  "reasoning_plain_chars": 0
+ },
+ {
+  "name": "ds_unknown_field",
+  "model": "deepseek-pro",
+  "rootAiType": "xinference",
+  "prompt": "Compute 109*3+1. Show your work briefly. Probe id B2Q9.",
+  "extras": {
+   "bogus_unknown_field_xyz": 123,
+   "imageUrl": "",
+   "imageUrls": []
+  },
+  "spec_note": "",
+  "request_field_names": [
+   "aiSecType",
+   "aiType",
+   "bogus_unknown_field_xyz",
+   "chatInfo",
+   "imageUrl",
+   "imageUrls",
+   "maxToken",
+   "messages",
+   "promptTokens",
+   "rootAiType",
+   "stream",
+   "type"
+  ],
+  "http_status": 200,
+  "error": "",
+  "content": "109 × 3 = 327, then 327 + 1 = 328.\n\n**Answer: 328**",
+  "reasoning_content": "",
+  "reasoning_plain": "",
+  "finish_reason": "stop",
+  "usage_events": [],
+  "other_events": [
+   "{\"totalTokens\":44,\"promptTokens\":20,\"completionTokens\":24,\"answerGroupId\":\"1451179260667637761\"}"
+  ],
+  "event_top_keys": [
+   "choices",
+   "created",
+   "id",
+   "model",
+   "object",
+   "other"
+  ],
+  "delta_keys": [
+   "content",
+   "role"
+  ],
+  "sse_event_count": 9,
+  "non_json_lines": [],
+  "elapsed_s": 0.26,
+  "truncated_by_probe": false,
+  "content_chars": 51,
+  "reasoning_chars": 0,
+  "reasoning_plain_chars": 0
+ },
+ {
+  "name": "glm_re_effort_high",
+  "model": "chatglm",
+  "rootAiType": "xinference",
+  "prompt": "Compute 113*3+7. Show your work briefly. Probe id B3Q1.",
+  "extras": {
+   "reasoning_effort": "high",
+   "imageUrl": "",
+   "imageUrls": []
+  },
+  "spec_note": "",
+  "request_field_names": [
+   "aiSecType",
+   "aiType",
+   "chatInfo",
+   "imageUrl",
+   "imageUrls",
+   "maxToken",
+   "messages",
+   "promptTokens",
+   "reasoning_effort",
+   "rootAiType",
+   "stream",
+   "type"
+  ],
+  "http_status": 200,
+  "error": "",
+  "content": "**Step 1:** 113 × 3 = 339\n**Step 2:** 339 + 7 = **346**",
+  "reasoning_content": "The user asks to compute 113*3+7. Simple arithmetic.\n\n113 * 3 = 339\n339 + 7 = 346\n\nShow work briefly. The \"Probe id B3Q1\" seems like a test marker; I can just answer.",
+  "reasoning_plain": "",
+  "finish_reason": "stop",
+  "usage_events": [],
+  "other_events": [
+   "{\"totalTokens\":105,\"promptTokens\":20,\"completionTokens\":85,\"answerGroupId\":\"1451179267852505089\"}"
+  ],
+  "event_top_keys": [
+   "choices",
+   "created",
+   "id",
+   "model",
+   "object",
+   "other"
+  ],
+  "delta_keys": [
+   "content",
+   "reasoning_content",
+   "role"
+  ],
+  "sse_event_count": 25,
+  "non_json_lines": [],
+  "elapsed_s": 0.59,
+  "truncated_by_probe": false,
+  "content_chars": 55,
+  "reasoning_chars": 166,
+  "reasoning_plain_chars": 0
+ },
+ {
+  "name": "glm_chat_template_false",
+  "model": "chatglm",
+  "rootAiType": "xinference",
+  "prompt": "Compute 127*3+5. Show your work briefly. Probe id B3Q2.",
+  "extras": {
+   "chat_template_kwargs": {
+    "thinking": false
+   },
+   "imageUrl": "",
+   "imageUrls": []
+  },
+  "spec_note": "",
+  "request_field_names": [
+   "aiSecType",
+   "aiType",
+   "chatInfo",
+   "chat_template_kwargs",
+   "imageUrl",
+   "imageUrls",
+   "maxToken",
+   "messages",
+   "promptTokens",
+   "rootAiType",
+   "stream",
+   "type"
+  ],
+  "http_status": 200,
+  "error": "",
+  "content": "**127 × 3 + 5**\n\n- 127 × 3 = (100 × 3) + (20 × 3) + (7 × 3) = 300 + 60 + 21 = 381\n- 381 + 5 = **386**",
+  "reasoning_content": "The user wants me to compute 127*3+5. Let me do this carefully.\n\n127 × 3:\n- 100 × 3 = 300\n- 20 × 3 = 60\n- 7 × 3 = 21\n- 300 + 60 + 21 = 381\n\n127 × 3 + 5 = 381 + 5 = 386\n\nThere's a \"Probe id B3Q2\" label. This looks like it might be some kind of test probe or evaluation question. It's a simple arithmetic question. The label itself doesn't change anything — it's just an identifier. I should just answer the math question straightforwardly.\n\nThe instruction says \"Show your work briefly.\" So I'll show the multiplication broken down briefly.\n\nOrder of operations: multiplication first, then addition. So (127 × 3) + 5 = 386.\n\nFormat: Keep it brief, show the work simply. A few lines. No need for headers or elaborate formatting. Maybe just a short breakdown.",
+  "reasoning_plain": "",
+  "finish_reason": "stop",
+  "usage_events": [],
+  "other_events": [
+   "{\"totalTokens\":292,\"promptTokens\":20,\"completionTokens\":272,\"answerGroupId\":\"1451179276505354241\"}"
+  ],
+  "event_top_keys": [
+   "choices",
+   "created",
+   "id",
+   "model",
+   "object",
+   "other"
+  ],
+  "delta_keys": [
+   "content",
+   "reasoning_content",
+   "role"
+  ],
+  "sse_event_count": 68,
+  "non_json_lines": [],
+  "elapsed_s": 1.05,
+  "truncated_by_probe": false,
+  "content_chars": 101,
+  "reasoning_chars": 756,
+  "reasoning_plain_chars": 0
+ },
+ {
+  "name": "qwen_chat_template_high",
+  "model": "qwen-instruct",
+  "rootAiType": "xinference",
+  "prompt": "Compute 131*3+2. Show your work briefly. Probe id B3Q3.",
+  "extras": {
+   "chat_template_kwargs": {
+    "thinking": true,
+    "reasoning_effort": "high"
+   },
+   "imageUrl": "",
+   "imageUrls": []
+  },
+  "spec_note": "",
+  "request_field_names": [
+   "aiSecType",
+   "aiType",
+   "chatInfo",
+   "chat_template_kwargs",
+   "imageUrl",
+   "imageUrls",
+   "maxToken",
+   "messages",
+   "promptTokens",
+   "rootAiType",
+   "stream",
+   "type"
+  ],
+  "http_status": 200,
+  "error": "",
+  "content": "To compute $131 \\times 3 + 2$:\n\n1.  **Multiply** 131 by 3:\n    $131 \\times 3 = 393$\n2.  **Add** 2 to the result:\n    $393 + 2 = 395$\n\n**Final Answer:** 395",
+  "reasoning_content": "",
+  "reasoning_plain": "",
+  "finish_reason": "stop",
+  "usage_events": [
+   {
+    "prompt_tokens": 34,
+    "total_tokens": 34,
+    "completion_tokens": 0,
+    "prompt_tokens_details": {
+     "cached_tokens": 0,
+     "created_cache_tokens": 0,
+     "multimodal_tokens": null
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   {
+    "prompt_tokens": 34,
+    "total_tokens": 35,
+    "completion_tokens": 1,
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   {
+    "prompt_tokens": 34,
+    "total_tokens": 36,
+    "completion_tokens": 2,
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   {
+    "prompt_tokens": 34,
+    "total_tokens": 40,
+    "completion_tokens": 6,
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   {
+    "prompt_tokens": 34,
+    "total_tokens": 44,
+    "completion_tokens": 10,
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   {
+    "prompt_tokens": 34,
+    "total_tokens": 48,
+    "completion_tokens": 14,
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   {
+    "prompt_tokens": 34,
+    "total_tokens": 52,
+    "completion_tokens": 18,
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   {
+    "prompt_tokens": 34,
+    "total_tokens": 55,
+    "completion_tokens": 21,
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   {
+    "prompt_tokens": 34,
+    "total_tokens": 56,
+    "completion_tokens": 22,
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   {
+    "prompt_tokens": 34,
+    "total_tokens": 60,
+    "completion_tokens": 26,
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   {
+    "prompt_tokens": 34,
+    "total_tokens": 64,
+    "completion_tokens": 30,
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   {
+    "prompt_tokens": 34,
+    "total_tokens": 66,
+    "completion_tokens": 32,
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   {
+    "prompt_tokens": 34,
+    "total_tokens": 70,
+    "completion_tokens": 36,
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   {
+    "prompt_tokens": 34,
+    "total_tokens": 74,
+    "completion_tokens": 40,
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   {
+    "prompt_tokens": 34,
+    "total_tokens": 78,
+    "completion_tokens": 44,
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   {
+    "prompt_tokens": 34,
+    "total_tokens": 80,
+    "completion_tokens": 46,
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   {
+    "prompt_tokens": 34,
+    "total_tokens": 84,
+    "completion_tokens": 50,
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   {
+    "prompt_tokens": 34,
+    "total_tokens": 88,
+    "completion_tokens": 54,
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   {
+    "prompt_tokens": 34,
+    "total_tokens": 89,
+    "completion_tokens": 55,
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   {
+    "prompt_tokens": 34,
+    "total_tokens": 93,
+    "completion_tokens": 59,
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   {
+    "prompt_tokens": 34,
+    "total_tokens": 97,
+    "completion_tokens": 63,
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   {
+    "prompt_tokens": 34,
+    "total_tokens": 101,
+    "completion_tokens": 67,
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   {
+    "prompt_tokens": 34,
+    "total_tokens": 104,
+    "completion_tokens": 70,
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   {
+    "prompt_tokens": 34,
+    "total_tokens": 108,
+    "completion_tokens": 74,
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   {
+    "prompt_tokens": 34,
+    "total_tokens": 112,
+    "completion_tokens": 78,
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   {
+    "prompt_tokens": 34,
+    "total_tokens": 116,
+    "completion_tokens": 82,
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   {
+    "prompt_tokens": 34,
+    "total_tokens": 117,
+    "completion_tokens": 83,
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   {
+    "prompt_tokens": 34,
+    "total_tokens": 117,
+    "completion_tokens": 83,
+    "prompt_tokens_details": {
+     "cached_tokens": 0,
+     "created_cache_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   }
+  ],
+  "other_events": [
+   "{\"totalTokens\":117,\"promptTokens\":34,\"completionTokens\":83,\"answerGroupId\":\"1451179281676906497\"}"
+  ],
+  "event_top_keys": [
+   "choices",
+   "created",
+   "id",
+   "kv_transfer_params",
+   "model",
+   "object",
+   "other",
+   "prompt_text",
+   "prompt_token_ids",
+   "system_fingerprint",
+   "usage"
+  ],
+  "delta_keys": [
+   "content",
+   "role"
+  ],
+  "sse_event_count": 29,
+  "non_json_lines": [],
+  "elapsed_s": 0.35,
+  "truncated_by_probe": false,
+  "content_chars": 155,
+  "reasoning_chars": 0,
+  "reasoning_plain_chars": 0
+ },
+ {
+  "name": "glm_think_false_repeat",
+  "model": "chatglm",
+  "rootAiType": "xinference",
+  "prompt": "Compute 137*3+4. Show your work briefly. Probe id B3Q4.",
+  "extras": {
+   "thinking": false,
+   "imageUrl": "",
+   "imageUrls": []
+  },
+  "spec_note": "",
+  "request_field_names": [
+   "aiSecType",
+   "aiType",
+   "chatInfo",
+   "imageUrl",
+   "imageUrls",
+   "maxToken",
+   "messages",
+   "promptTokens",
+   "rootAiType",
+   "stream",
+   "thinking",
+   "type"
+  ],
+  "http_status": 200,
+  "error": "",
+  "content": "**137 × 3 = 411**\n(100×3 = 300, 30×3 = 90, 7×3 = 21; 300 + 90 + 21 = 411)\n\n**411 + 4 = 415**\n\n**Answer: 415**",
+  "reasoning_content": "The user is asking me to compute 137*3+4 and show my work briefly. They also mention \"Probe id B3Q4\" which seems like it might be some kind of test or evaluation label, but it doesn't change the math task.\n\nLet me compute: 137*3 = 411. Then 411 + 4 = 415.\n\nLet me double-check: 137 * 3:\n- 100 * 3 = 300\n- 30 * 3 = 90\n- 7 * 3 = 21\n- 300 + 90 + 21 = 411\n\n411 + 4 = 415.\n\nI should show the work briefly as requested. The probe ID is just a label; I can acknowledge it or ignore it. I'll just answer the math clearly.",
+  "reasoning_plain": "",
+  "finish_reason": "stop",
+  "usage_events": [],
+  "other_events": [
+   "{\"totalTokens\":253,\"promptTokens\":20,\"completionTokens\":233,\"answerGroupId\":\"1451179289356701697\"}"
+  ],
+  "event_top_keys": [
+   "choices",
+   "created",
+   "id",
+   "model",
+   "object",
+   "other"
+  ],
+  "delta_keys": [
+   "content",
+   "reasoning_content",
+   "role"
+  ],
+  "sse_event_count": 56,
+  "non_json_lines": [],
+  "elapsed_s": 0.71,
+  "truncated_by_probe": false,
+  "content_chars": 109,
+  "reasoning_chars": 513,
+  "reasoning_plain_chars": 0
+ },
+ {
+  "name": "glm_think_true_repeat",
+  "model": "chatglm",
+  "rootAiType": "xinference",
+  "prompt": "Compute 139*3+6. Show your work briefly. Probe id B3Q5.",
+  "extras": {
+   "thinking": true,
+   "imageUrl": "",
+   "imageUrls": []
+  },
+  "spec_note": "",
+  "request_field_names": [
+   "aiSecType",
+   "aiType",
+   "chatInfo",
+   "imageUrl",
+   "imageUrls",
+   "maxToken",
+   "messages",
+   "promptTokens",
+   "rootAiType",
+   "stream",
+   "thinking",
+   "type"
+  ],
+  "http_status": 200,
+  "error": "",
+  "content": "**139 × 3 + 6**\n\nStep 1: Multiply\n139 × 3 = 417\n\nStep 2: Add\n417 + 6 = **423**",
+  "reasoning_content": "139*3 = 417, +6 = 423.",
+  "reasoning_plain": "",
+  "finish_reason": "stop",
+  "usage_events": [],
+  "other_events": [
+   "{\"totalTokens\":74,\"promptTokens\":20,\"completionTokens\":54,\"answerGroupId\":\"1451179295341973505\"}"
+  ],
+  "event_top_keys": [
+   "choices",
+   "created",
+   "id",
+   "model",
+   "object",
+   "other"
+  ],
+  "delta_keys": [
+   "content",
+   "reasoning_content",
+   "role"
+  ],
+  "sse_event_count": 15,
+  "non_json_lines": [],
+  "elapsed_s": 0.43,
+  "truncated_by_probe": false,
+  "content_chars": 78,
+  "reasoning_chars": 22,
+  "reasoning_plain_chars": 0
+ },
+ {
+  "name": "img_urls_deepseek-pro",
+  "model": "deepseek-pro",
+  "rootAiType": "xinference",
+  "prompt": "What color is the shape in the image? Answer with one word. Probe id C1Q1",
+  "extras": {
+   "imageUrl": "",
+   "imageUrls": [
+    "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAIAAADYYG7QAAAAU0lEQVR42u3YsQkAIAwAQRVXcAL3H8kJHCLWFpaC4H2bIgfpkiMivVRJjwUEBHS7ehqM1m7v7nM6GRAQEBAQEBAQEBAQEBAQEBDQXvY4BwL6DbQAWYAJW9BYSS4AAAAASUVORK5CYII="
+   ]
+  },
+  "spec_note": "",
+  "request_field_names": [
+   "aiSecType",
+   "aiType",
+   "chatInfo",
+   "imageUrl",
+   "imageUrls",
+   "maxToken",
+   "messages",
+   "promptTokens",
+   "rootAiType",
+   "stream",
+   "type"
+  ],
+  "http_status": 200,
+  "error": "",
+  "content": "Red",
+  "reasoning_content": "",
+  "reasoning_plain": "",
+  "finish_reason": "stop",
+  "usage_events": [],
+  "other_events": [
+   "{\"totalTokens\":276,\"promptTokens\":275,\"completionTokens\":1,\"answerGroupId\":\"1451179435427532801\"}"
+  ],
+  "event_top_keys": [
+   "choices",
+   "created",
+   "id",
+   "model",
+   "object",
+   "other"
+  ],
+  "delta_keys": [
+   "content",
+   "role"
+  ],
+  "sse_event_count": 4,
+  "non_json_lines": [],
+  "elapsed_s": 0.3,
+  "truncated_by_probe": false,
+  "content_chars": 3,
+  "reasoning_chars": 0,
+  "reasoning_plain_chars": 0
+ },
+ {
+  "name": "img_urls_chatglm",
+  "model": "chatglm",
+  "rootAiType": "xinference",
+  "prompt": "What color is the shape in the image? Answer with one word. Probe id C1Q2",
+  "extras": {
+   "imageUrl": "",
+   "imageUrls": [
+    "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAIAAADYYG7QAAAAU0lEQVR42u3YsQkAIAwAQRVXcAL3H8kJHCLWFpaC4H2bIgfpkiMivVRJjwUEBHS7ehqM1m7v7nM6GRAQEBAQEBAQEBAQEBAQEBDQXvY4BwL6DbQAWYAJW9BYSS4AAAAASUVORK5CYII="
+   ]
+  },
+  "spec_note": "",
+  "request_field_names": [
+   "aiSecType",
+   "aiType",
+   "chatInfo",
+   "imageUrl",
+   "imageUrls",
+   "maxToken",
+   "messages",
+   "promptTokens",
+   "rootAiType",
+   "stream",
+   "type"
+  ],
+  "http_status": 200,
+  "error": "",
+  "content": "Red",
+  "reasoning_content": "The user is asking about a shape in an image with probe id C1Q2. The image shows a red square. The answer should be one word: Red.",
+  "reasoning_plain": "",
+  "finish_reason": "stop",
+  "usage_events": [],
+  "other_events": [
+   "{\"totalTokens\":313,\"promptTokens\":275,\"completionTokens\":38,\"answerGroupId\":\"1451179440611667969\"}"
+  ],
+  "event_top_keys": [
+   "choices",
+   "created",
+   "id",
+   "model",
+   "object",
+   "other"
+  ],
+  "delta_keys": [
+   "content",
+   "reasoning_content",
+   "role"
+  ],
+  "sse_event_count": 13,
+  "non_json_lines": [],
+  "elapsed_s": 0.33,
+  "truncated_by_probe": false,
+  "content_chars": 3,
+  "reasoning_chars": 130,
+  "reasoning_plain_chars": 0
+ },
+ {
+  "name": "img_urls_qwen-instruct",
+  "model": "qwen-instruct",
+  "rootAiType": "xinference",
+  "prompt": "What color is the shape in the image? Answer with one word. Probe id C1Q3",
+  "extras": {
+   "imageUrl": "",
+   "imageUrls": [
+    "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAIAAADYYG7QAAAAU0lEQVR42u3YsQkAIAwAQRVXcAL3H8kJHCLWFpaC4H2bIgfpkiMivVRJjwUEBHS7ehqM1m7v7nM6GRAQEBAQEBAQEBAQEBAQEBDQXvY4BwL6DbQAWYAJW9BYSS4AAAAASUVORK5CYII="
+   ]
+  },
+  "spec_note": "",
+  "request_field_names": [
+   "aiSecType",
+   "aiType",
+   "chatInfo",
+   "imageUrl",
+   "imageUrls",
+   "maxToken",
+   "messages",
+   "promptTokens",
+   "rootAiType",
+   "stream",
+   "type"
+  ],
+  "http_status": 200,
+  "error": "",
+  "content": " Red",
+  "reasoning_content": "",
+  "reasoning_plain": "",
+  "finish_reason": "stop",
+  "usage_events": [
+   {
+    "prompt_tokens": 358,
+    "total_tokens": 358,
+    "completion_tokens": 0,
+    "prompt_tokens_details": {
+     "cached_tokens": 0,
+     "created_cache_tokens": 0,
+     "multimodal_tokens": {
+      "image": 324
+     }
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   {
+    "prompt_tokens": 358,
+    "total_tokens": 359,
+    "completion_tokens": 1,
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   {
+    "prompt_tokens": 358,
+    "total_tokens": 360,
+    "completion_tokens": 2,
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   {
+    "prompt_tokens": 358,
+    "total_tokens": 360,
+    "completion_tokens": 2,
+    "prompt_tokens_details": {
+     "cached_tokens": 0,
+     "created_cache_tokens": 0,
+     "multimodal_tokens": {
+      "image": 324
+     }
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   }
+  ],
+  "other_events": [
+   "{\"totalTokens\":360,\"promptTokens\":358,\"completionTokens\":2,\"answerGroupId\":\"1451179445753884673\"}"
+  ],
+  "event_top_keys": [
+   "choices",
+   "created",
+   "id",
+   "kv_transfer_params",
+   "model",
+   "object",
+   "other",
+   "prompt_text",
+   "prompt_token_ids",
+   "system_fingerprint",
+   "usage"
+  ],
+  "delta_keys": [
+   "content",
+   "role"
+  ],
+  "sse_event_count": 5,
+  "non_json_lines": [],
+  "elapsed_s": 0.23,
+  "truncated_by_probe": false,
+  "content_chars": 4,
+  "reasoning_chars": 0,
+  "reasoning_plain_chars": 0
+ },
+ {
+  "name": "img_url_only_ds",
+  "model": "deepseek-pro",
+  "rootAiType": "xinference",
+  "prompt": "What color is the shape in the image? Answer with one word. Probe id C1Q4",
+  "extras": {
+   "imageUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAIAAADYYG7QAAAAU0lEQVR42u3YsQkAIAwAQRVXcAL3H8kJHCLWFpaC4H2bIgfpkiMivVRJjwUEBHS7ehqM1m7v7nM6GRAQEBAQEBAQEBAQEBAQEBDQXvY4BwL6DbQAWYAJW9BYSS4AAAAASUVORK5CYII=",
+   "imageUrls": []
+  },
+  "spec_note": "",
+  "request_field_names": [
+   "aiSecType",
+   "aiType",
+   "chatInfo",
+   "imageUrl",
+   "imageUrls",
+   "maxToken",
+   "messages",
+   "promptTokens",
+   "rootAiType",
+   "stream",
+   "type"
+  ],
+  "http_status": 200,
+  "error": "",
+  "content": "Red",
+  "reasoning_content": "",
+  "reasoning_plain": "",
+  "finish_reason": "stop",
+  "usage_events": [],
+  "other_events": [
+   "{\"totalTokens\":276,\"promptTokens\":275,\"completionTokens\":1,\"answerGroupId\":\"1451179451110010881\"}"
+  ],
+  "event_top_keys": [
+   "choices",
+   "created",
+   "id",
+   "model",
+   "object",
+   "other"
+  ],
+  "delta_keys": [
+   "content",
+   "role"
+  ],
+  "sse_event_count": 4,
+  "non_json_lines": [],
+  "elapsed_s": 0.27,
+  "truncated_by_probe": false,
+  "content_chars": 3,
+  "reasoning_chars": 0,
+  "reasoning_plain_chars": 0
+ },
+ {
+  "name": "img_both_ds",
+  "model": "deepseek-pro",
+  "rootAiType": "xinference",
+  "prompt": "What color is the shape in the image? Answer with one word. Probe id C1Q5",
+  "extras": {
+   "imageUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAIAAADYYG7QAAAAU0lEQVR42u3YsQkAIAwAQRVXcAL3H8kJHCLWFpaC4H2bIgfpkiMivVRJjwUEBHS7ehqM1m7v7nM6GRAQEBAQEBAQEBAQEBAQEBDQXvY4BwL6DbQAWYAJW9BYSS4AAAAASUVORK5CYII=",
+   "imageUrls": [
+    "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAIAAADYYG7QAAAAU0lEQVR42u3YsQkAIAwAQRVXcAL3H8kJHCLWFpaC4H2bIgfpkiMivVRJjwUEBHS7ehqM1m7v7nM6GRAQEBAQEBAQEBAQEBAQEBDQXvY4BwL6DbQAWYAJW9BYSS4AAAAASUVORK5CYII="
+   ]
+  },
+  "spec_note": "",
+  "request_field_names": [
+   "aiSecType",
+   "aiType",
+   "chatInfo",
+   "imageUrl",
+   "imageUrls",
+   "maxToken",
+   "messages",
+   "promptTokens",
+   "rootAiType",
+   "stream",
+   "type"
+  ],
+  "http_status": 200,
+  "error": "",
+  "content": "Red",
+  "reasoning_content": "",
+  "reasoning_plain": "",
+  "finish_reason": "stop",
+  "usage_events": [],
+  "other_events": [
+   "{\"totalTokens\":276,\"promptTokens\":275,\"completionTokens\":1,\"answerGroupId\":\"1451179468927438849\"}"
+  ],
+  "event_top_keys": [
+   "choices",
+   "created",
+   "id",
+   "model",
+   "object",
+   "other"
+  ],
+  "delta_keys": [
+   "content",
+   "role"
+  ],
+  "sse_event_count": 4,
+  "non_json_lines": [],
+  "elapsed_s": 3.12,
+  "truncated_by_probe": false,
+  "content_chars": 3,
+  "reasoning_chars": 0,
+  "reasoning_plain_chars": 0
+ },
+ {
+  "name": "img_wh_ds",
+  "model": "deepseek-pro",
+  "rootAiType": "xinference",
+  "prompt": "What color is the shape in the image? Answer with one word. Probe id C1Q6",
+  "extras": {
+   "imageUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAIAAADYYG7QAAAAU0lEQVR42u3YsQkAIAwAQRVXcAL3H8kJHCLWFpaC4H2bIgfpkiMivVRJjwUEBHS7ehqM1m7v7nM6GRAQEBAQEBAQEBAQEBAQEBDQXvY4BwL6DbQAWYAJW9BYSS4AAAAASUVORK5CYII=",
+   "imageUrls": [
+    "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAIAAADYYG7QAAAAU0lEQVR42u3YsQkAIAwAQRVXcAL3H8kJHCLWFpaC4H2bIgfpkiMivVRJjwUEBHS7ehqM1m7v7nM6GRAQEBAQEBAQEBAQEBAQEBDQXvY4BwL6DbQAWYAJW9BYSS4AAAAASUVORK5CYII="
+   ],
+   "width": 48,
+   "height": 48
+  },
+  "spec_note": "",
+  "request_field_names": [
+   "aiSecType",
+   "aiType",
+   "chatInfo",
+   "height",
+   "imageUrl",
+   "imageUrls",
+   "maxToken",
+   "messages",
+   "promptTokens",
+   "rootAiType",
+   "stream",
+   "type",
+   "width"
+  ],
+  "http_status": 200,
+  "error": "",
+  "content": "Red",
+  "reasoning_content": "",
+  "reasoning_plain": "",
+  "finish_reason": "stop",
+  "usage_events": [],
+  "other_events": [
+   "{\"totalTokens\":276,\"promptTokens\":275,\"completionTokens\":1,\"answerGroupId\":\"1451179473385959425\"}"
+  ],
+  "event_top_keys": [
+   "choices",
+   "created",
+   "id",
+   "model",
+   "object",
+   "other"
+  ],
+  "delta_keys": [
+   "content",
+   "role"
+  ],
+  "sse_event_count": 4,
+  "non_json_lines": [],
+  "elapsed_s": 0.18,
+  "truncated_by_probe": false,
+  "content_chars": 3,
+  "reasoning_chars": 0,
+  "reasoning_plain_chars": 0
+ },
+ {
+  "name": "img_none_ds",
+  "model": "deepseek-pro",
+  "rootAiType": "xinference",
+  "prompt": "What color is the shape in the image? Answer with one word. Probe id C1Q7",
+  "extras": {},
+  "spec_note": "",
+  "request_field_names": [
+   "aiSecType",
+   "aiType",
+   "chatInfo",
+   "maxToken",
+   "messages",
+   "promptTokens",
+   "rootAiType",
+   "stream",
+   "type"
+  ],
+  "http_status": 200,
+  "error": "",
+  "content": "Blue",
+  "reasoning_content": "",
+  "reasoning_plain": "",
+  "finish_reason": "stop",
+  "usage_events": [],
+  "other_events": [
+   "{\"totalTokens\":21,\"promptTokens\":20,\"completionTokens\":1,\"answerGroupId\":\"1451179478989549569\"}"
+  ],
+  "event_top_keys": [
+   "choices",
+   "created",
+   "id",
+   "model",
+   "object",
+   "other"
+  ],
+  "delta_keys": [
+   "content",
+   "role"
+  ],
+  "sse_event_count": 4,
+  "non_json_lines": [],
+  "elapsed_s": 0.34,
+  "truncated_by_probe": false,
+  "content_chars": 4,
+  "reasoning_chars": 0,
+  "reasoning_plain_chars": 0
+ },
+ {
+  "name": "img_modalities_text_ds",
+  "model": "deepseek-pro",
+  "rootAiType": "xinference",
+  "prompt": "What color is the shape in the image? Answer with one word. Probe id C1Q8",
+  "extras": {
+   "imageUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAIAAADYYG7QAAAAU0lEQVR42u3YsQkAIAwAQRVXcAL3H8kJHCLWFpaC4H2bIgfpkiMivVRJjwUEBHS7ehqM1m7v7nM6GRAQEBAQEBAQEBAQEBAQEBDQXvY4BwL6DbQAWYAJW9BYSS4AAAAASUVORK5CYII=",
+   "imageUrls": [
+    "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAIAAADYYG7QAAAAU0lEQVR42u3YsQkAIAwAQRVXcAL3H8kJHCLWFpaC4H2bIgfpkiMivVRJjwUEBHS7ehqM1m7v7nM6GRAQEBAQEBAQEBAQEBAQEBDQXvY4BwL6DbQAWYAJW9BYSS4AAAAASUVORK5CYII="
+   ],
+   "modalities": [
+    "text"
+   ]
+  },
+  "spec_note": "",
+  "request_field_names": [
+   "aiSecType",
+   "aiType",
+   "chatInfo",
+   "imageUrl",
+   "imageUrls",
+   "maxToken",
+   "messages",
+   "modalities",
+   "promptTokens",
+   "rootAiType",
+   "stream",
+   "type"
+  ],
+  "http_status": 200,
+  "error": "",
+  "content": "Red",
+  "reasoning_content": "",
+  "reasoning_plain": "",
+  "finish_reason": "stop",
+  "usage_events": [],
+  "other_events": [
+   "{\"totalTokens\":276,\"promptTokens\":275,\"completionTokens\":1,\"answerGroupId\":\"1451179484773519361\"}"
+  ],
+  "event_top_keys": [
+   "choices",
+   "created",
+   "id",
+   "model",
+   "object",
+   "other"
+  ],
+  "delta_keys": [
+   "content",
+   "role"
+  ],
+  "sse_event_count": 4,
+  "non_json_lines": [],
+  "elapsed_s": 0.25,
+  "truncated_by_probe": false,
+  "content_chars": 3,
+  "reasoning_chars": 0,
+  "reasoning_plain_chars": 0
+ },
+ {
+  "name": "img_input_modalities_text_ds",
+  "model": "deepseek-pro",
+  "rootAiType": "xinference",
+  "prompt": "What color is the shape in the image? Answer with one word. Probe id C1Q9",
+  "extras": {
+   "imageUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAIAAADYYG7QAAAAU0lEQVR42u3YsQkAIAwAQRVXcAL3H8kJHCLWFpaC4H2bIgfpkiMivVRJjwUEBHS7ehqM1m7v7nM6GRAQEBAQEBAQEBAQEBAQEBDQXvY4BwL6DbQAWYAJW9BYSS4AAAAASUVORK5CYII=",
+   "imageUrls": [
+    "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAIAAADYYG7QAAAAU0lEQVR42u3YsQkAIAwAQRVXcAL3H8kJHCLWFpaC4H2bIgfpkiMivVRJjwUEBHS7ehqM1m7v7nM6GRAQEBAQEBAQEBAQEBAQEBDQXvY4BwL6DbQAWYAJW9BYSS4AAAAASUVORK5CYII="
+   ],
+   "input_modalities": [
+    "text"
+   ]
+  },
+  "spec_note": "",
+  "request_field_names": [
+   "aiSecType",
+   "aiType",
+   "chatInfo",
+   "imageUrl",
+   "imageUrls",
+   "input_modalities",
+   "maxToken",
+   "messages",
+   "promptTokens",
+   "rootAiType",
+   "stream",
+   "type"
+  ],
+  "http_status": 200,
+  "error": "",
+  "content": "Red",
+  "reasoning_content": "",
+  "reasoning_plain": "",
+  "finish_reason": "stop",
+  "usage_events": [],
+  "other_events": [
+   "{\"totalTokens\":276,\"promptTokens\":275,\"completionTokens\":1,\"answerGroupId\":\"1451179497712922625\"}"
+  ],
+  "event_top_keys": [
+   "choices",
+   "created",
+   "id",
+   "model",
+   "object",
+   "other"
+  ],
+  "delta_keys": [
+   "content",
+   "role"
+  ],
+  "sse_event_count": 4,
+  "non_json_lines": [],
+  "elapsed_s": 2.21,
+  "truncated_by_probe": false,
+  "content_chars": 3,
+  "reasoning_chars": 0,
+  "reasoning_plain_chars": 0
+ },
+ {
+  "name": "img_disable_flag_ds",
+  "model": "deepseek-pro",
+  "rootAiType": "xinference",
+  "prompt": "What color is the shape in the image? Answer with one word. Probe id C1Q10",
+  "extras": {
+   "imageUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAIAAADYYG7QAAAAU0lEQVR42u3YsQkAIAwAQRVXcAL3H8kJHCLWFpaC4H2bIgfpkiMivVRJjwUEBHS7ehqM1m7v7nM6GRAQEBAQEBAQEBAQEBAQEBDQXvY4BwL6DbQAWYAJW9BYSS4AAAAASUVORK5CYII=",
+   "imageUrls": [
+    "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAIAAADYYG7QAAAAU0lEQVR42u3YsQkAIAwAQRVXcAL3H8kJHCLWFpaC4H2bIgfpkiMivVRJjwUEBHS7ehqM1m7v7nM6GRAQEBAQEBAQEBAQEBAQEBDQXvY4BwL6DbQAWYAJW9BYSS4AAAAASUVORK5CYII="
+   ],
+   "enableImage": false,
+   "vision": false
+  },
+  "spec_note": "",
+  "request_field_names": [
+   "aiSecType",
+   "aiType",
+   "chatInfo",
+   "enableImage",
+   "imageUrl",
+   "imageUrls",
+   "maxToken",
+   "messages",
+   "promptTokens",
+   "rootAiType",
+   "stream",
+   "type",
+   "vision"
+  ],
+  "http_status": 200,
+  "error": "",
+  "content": "Red",
+  "reasoning_content": "",
+  "reasoning_plain": "",
+  "finish_reason": "stop",
+  "usage_events": [],
+  "other_events": [
+   "{\"totalTokens\":276,\"promptTokens\":275,\"completionTokens\":1,\"answerGroupId\":\"1451179502783836161\"}"
+  ],
+  "event_top_keys": [
+   "choices",
+   "created",
+   "id",
+   "model",
+   "object",
+   "other"
+  ],
+  "delta_keys": [
+   "content",
+   "role"
+  ],
+  "sse_event_count": 4,
+  "non_json_lines": [],
+  "elapsed_s": 0.21,
+  "truncated_by_probe": false,
+  "content_chars": 3,
+  "reasoning_chars": 0,
+  "reasoning_plain_chars": 0
+ },
+ {
+  "name": "img_bad_type_ds",
+  "model": "deepseek-pro",
+  "rootAiType": "xinference",
+  "prompt": "What color is the shape in the image? Answer with one word. Probe id C1Q11",
+  "extras": {
+   "imageUrl": "",
+   "imageUrls": "not-a-list",
+   "prompt": "hi"
+  },
+  "spec_note": "",
+  "request_field_names": [
+   "aiSecType",
+   "aiType",
+   "chatInfo",
+   "imageUrl",
+   "imageUrls",
+   "maxToken",
+   "messages",
+   "prompt",
+   "promptTokens",
+   "rootAiType",
+   "stream",
+   "type"
+  ],
+  "http_status": 200,
+  "error": "",
+  "content": "",
+  "reasoning_content": "",
+  "reasoning_plain": "",
+  "finish_reason": null,
+  "usage_events": [],
+  "other_events": [],
+  "event_top_keys": [],
+  "delta_keys": [],
+  "sse_event_count": 0,
+  "non_json_lines": [
+   "{\"success\":false,\"message\":\"系统内部错误，请联系管理员\",\"code\":500,\"result\":null,\"timestamp\":1797594556152}"
+  ],
+  "elapsed_s": 0.06,
+  "truncated_by_probe": false,
+  "content_chars": 0,
+  "reasoning_chars": 0,
+  "reasoning_plain_chars": 0
+ },
+ {
+  "name": "img_empty_ds",
+  "model": "deepseek-pro",
+  "rootAiType": "xinference",
+  "prompt": "What color is the shape in the image? Answer with one word. Probe id C1Q12",
+  "extras": {
+   "imageUrl": "",
+   "imageUrls": []
+  },
+  "spec_note": "",
+  "request_field_names": [
+   "aiSecType",
+   "aiType",
+   "chatInfo",
+   "imageUrl",
+   "imageUrls",
+   "maxToken",
+   "messages",
+   "promptTokens",
+   "rootAiType",
+   "stream",
+   "type"
+  ],
+  "http_status": 200,
+  "error": "",
+  "content": "Red",
+  "reasoning_content": "",
+  "reasoning_plain": "",
+  "finish_reason": "stop",
+  "usage_events": [],
+  "other_events": [
+   "{\"totalTokens\":21,\"promptTokens\":20,\"completionTokens\":1,\"answerGroupId\":\"1451179514586632193\"}"
+  ],
+  "event_top_keys": [
+   "choices",
+   "created",
+   "id",
+   "model",
+   "object",
+   "other"
+  ],
+  "delta_keys": [
+   "content",
+   "role"
+  ],
+  "sse_event_count": 4,
+  "non_json_lines": [],
+  "elapsed_s": 0.63,
+  "truncated_by_probe": false,
+  "content_chars": 3,
+  "reasoning_chars": 0,
+  "reasoning_plain_chars": 0
+ },
+ {
+  "name": "ds_think_true_effort_low",
+  "model": "deepseek-pro",
+  "rootAiType": "xinference",
+  "prompt": "If 3x+7=52, what is x? Answer briefly. Probe id D4Q1.",
+  "extras": {
+   "thinking": true,
+   "reasoning_effort": "low",
+   "imageUrl": "",
+   "imageUrls": []
+  },
+  "spec_note": "",
+  "request_field_names": [
+   "aiSecType",
+   "aiType",
+   "chatInfo",
+   "imageUrl",
+   "imageUrls",
+   "maxToken",
+   "messages",
+   "promptTokens",
+   "reasoning_effort",
+   "rootAiType",
+   "stream",
+   "thinking",
+   "type"
+  ],
+  "http_status": 200,
+  "error": "",
+  "content": "x = 15",
+  "reasoning_content": "We need answer. 3x=45 x=15. Brief.",
+  "reasoning_plain": "",
+  "finish_reason": "stop",
+  "usage_events": [],
+  "other_events": [
+   "{\"totalTokens\":45,\"promptTokens\":23,\"completionTokens\":22,\"answerGroupId\":\"1451179744665178113\"}"
+  ],
+  "event_top_keys": [
+   "choices",
+   "created",
+   "id",
+   "model",
+   "object",
+   "other"
+  ],
+  "delta_keys": [
+   "content",
+   "reasoning_content",
+   "role"
+  ],
+  "sse_event_count": 10,
+  "non_json_lines": [],
+  "elapsed_s": 0.28,
+  "truncated_by_probe": false,
+  "content_chars": 6,
+  "reasoning_chars": 34,
+  "reasoning_plain_chars": 0
+ },
+ {
+  "name": "ds_think_true_effort_high",
+  "model": "deepseek-pro",
+  "rootAiType": "xinference",
+  "prompt": "If 5x-9=61, what is x? Answer briefly. Probe id D4Q2.",
+  "extras": {
+   "thinking": true,
+   "reasoning_effort": "high",
+   "imageUrl": "",
+   "imageUrls": []
+  },
+  "spec_note": "",
+  "request_field_names": [
+   "aiSecType",
+   "aiType",
+   "chatInfo",
+   "imageUrl",
+   "imageUrls",
+   "maxToken",
+   "messages",
+   "promptTokens",
+   "reasoning_effort",
+   "rootAiType",
+   "stream",
+   "thinking",
+   "type"
+  ],
+  "http_status": 200,
+  "error": "",
+  "content": "14",
+  "reasoning_content": "We need answer. Solve 5x-9=61 =>5x=70 x=14. Brief. Probe id maybe just answer.",
+  "reasoning_plain": "",
+  "finish_reason": "stop",
+  "usage_events": [],
+  "other_events": [
+   "{\"totalTokens\":56,\"promptTokens\":23,\"completionTokens\":33,\"answerGroupId\":\"1451179749643792385\"}"
+  ],
+  "event_top_keys": [
+   "choices",
+   "created",
+   "id",
+   "model",
+   "object",
+   "other"
+  ],
+  "delta_keys": [
+   "content",
+   "reasoning_content",
+   "role"
+  ],
+  "sse_event_count": 11,
+  "non_json_lines": [],
+  "elapsed_s": 0.3,
+  "truncated_by_probe": false,
+  "content_chars": 2,
+  "reasoning_chars": 78,
+  "reasoning_plain_chars": 0
+ },
+ {
+  "name": "ds_think_true_effort_xhigh",
+  "model": "deepseek-pro",
+  "rootAiType": "xinference",
+  "prompt": "If 7x+12=89, what is x? Answer briefly. Probe id D4Q3.",
+  "extras": {
+   "thinking": true,
+   "reasoning_effort": "xhigh",
+   "imageUrl": "",
+   "imageUrls": []
+  },
+  "spec_note": "",
+  "request_field_names": [
+   "aiSecType",
+   "aiType",
+   "chatInfo",
+   "imageUrl",
+   "imageUrls",
+   "maxToken",
+   "messages",
+   "promptTokens",
+   "reasoning_effort",
+   "rootAiType",
+   "stream",
+   "thinking",
+   "type"
+  ],
+  "http_status": 200,
+  "error": "",
+  "content": "x = 11",
+  "reasoning_content": "We need answer briefly. Solve 7x=77 x=11. Need maybe mention probe id? Just answer.",
+  "reasoning_plain": "",
+  "finish_reason": "stop",
+  "usage_events": [],
+  "other_events": [
+   "{\"totalTokens\":55,\"promptTokens\":23,\"completionTokens\":32,\"answerGroupId\":\"1451179755725557761\"}"
+  ],
+  "event_top_keys": [
+   "choices",
+   "created",
+   "id",
+   "model",
+   "object",
+   "other"
+  ],
+  "delta_keys": [
+   "content",
+   "reasoning_content",
+   "role"
+  ],
+  "sse_event_count": 13,
+  "non_json_lines": [],
+  "elapsed_s": 0.32,
+  "truncated_by_probe": false,
+  "content_chars": 6,
+  "reasoning_chars": 83,
+  "reasoning_plain_chars": 0
+ },
+ {
+  "name": "ds_think_true_effort_none",
+  "model": "deepseek-pro",
+  "rootAiType": "xinference",
+  "prompt": "If 9x-4=77, what is x? Answer briefly. Probe id D4Q4.",
+  "extras": {
+   "thinking": true,
+   "reasoning_effort": "none",
+   "imageUrl": "",
+   "imageUrls": []
+  },
+  "spec_note": "",
+  "request_field_names": [
+   "aiSecType",
+   "aiType",
+   "chatInfo",
+   "imageUrl",
+   "imageUrls",
+   "maxToken",
+   "messages",
+   "promptTokens",
+   "reasoning_effort",
+   "rootAiType",
+   "stream",
+   "thinking",
+   "type"
+  ],
+  "http_status": 200,
+  "error": "",
+  "content": "x = 9",
+  "reasoning_content": "We need answer solve. 9x-4=77 => 9x=81 => x=9. Brief. Need maybe mention probe id? Just x=9.",
+  "reasoning_plain": "",
+  "finish_reason": "stop",
+  "usage_events": [],
+  "other_events": [
+   "{\"totalTokens\":67,\"promptTokens\":23,\"completionTokens\":44,\"answerGroupId\":\"1451179760884527105\"}"
+  ],
+  "event_top_keys": [
+   "choices",
+   "created",
+   "id",
+   "model",
+   "object",
+   "other"
+  ],
+  "delta_keys": [
+   "content",
+   "reasoning_content",
+   "role"
+  ],
+  "sse_event_count": 14,
+  "non_json_lines": [],
+  "elapsed_s": 0.36,
+  "truncated_by_probe": false,
+  "content_chars": 5,
+  "reasoning_chars": 92,
+  "reasoning_plain_chars": 0
+ },
+ {
+  "name": "ds_think_true_repeat",
+  "model": "deepseek-pro",
+  "rootAiType": "xinference",
+  "prompt": "If 4x+15=63, what is x? Answer briefly. Probe id D4Q5.",
+  "extras": {
+   "thinking": true,
+   "imageUrl": "",
+   "imageUrls": []
+  },
+  "spec_note": "",
+  "request_field_names": [
+   "aiSecType",
+   "aiType",
+   "chatInfo",
+   "imageUrl",
+   "imageUrls",
+   "maxToken",
+   "messages",
+   "promptTokens",
+   "rootAiType",
+   "stream",
+   "thinking",
+   "type"
+  ],
+  "http_status": 200,
+  "error": "",
+  "content": "x = 12",
+  "reasoning_content": "We need answer briefly. Solve 4x+15=63 =>4x=48 x=12. Need maybe mention probe id? Answer briefly.",
+  "reasoning_plain": "",
+  "finish_reason": "stop",
+  "usage_events": [],
+  "other_events": [
+   "{\"totalTokens\":61,\"promptTokens\":23,\"completionTokens\":38,\"answerGroupId\":\"1451179780299960321\"}"
+  ],
+  "event_top_keys": [
+   "choices",
+   "created",
+   "id",
+   "model",
+   "object",
+   "other"
+  ],
+  "delta_keys": [
+   "content",
+   "reasoning_content",
+   "role"
+  ],
+  "sse_event_count": 11,
+  "non_json_lines": [],
+  "elapsed_s": 3.62,
+  "truncated_by_probe": false,
+  "content_chars": 6,
+  "reasoning_chars": 97,
+  "reasoning_plain_chars": 0
+ },
+ {
+  "name": "ds_think_string_true",
+  "model": "deepseek-pro",
+  "rootAiType": "xinference",
+  "prompt": "If 6x+11=59, what is x? Answer briefly. Probe id D4Q6.",
+  "extras": {
+   "thinking": "true",
+   "imageUrl": "",
+   "imageUrls": []
+  },
+  "spec_note": "",
+  "request_field_names": [
+   "aiSecType",
+   "aiType",
+   "chatInfo",
+   "imageUrl",
+   "imageUrls",
+   "maxToken",
+   "messages",
+   "promptTokens",
+   "rootAiType",
+   "stream",
+   "thinking",
+   "type"
+  ],
+  "http_status": 200,
+  "error": "",
+  "content": "x = 8",
+  "reasoning_content": "We need answer briefly. Solve 6x=48 x=8. Need perhaps mention probe id? Just answer.",
+  "reasoning_plain": "",
+  "finish_reason": "stop",
+  "usage_events": [],
+  "other_events": [
+   "{\"totalTokens\":55,\"promptTokens\":23,\"completionTokens\":32,\"answerGroupId\":\"1451179786083930113\"}"
+  ],
+  "event_top_keys": [
+   "choices",
+   "created",
+   "id",
+   "model",
+   "object",
+   "other"
+  ],
+  "delta_keys": [
+   "content",
+   "reasoning_content",
+   "role"
+  ],
+  "sse_event_count": 12,
+  "non_json_lines": [],
+  "elapsed_s": 0.25,
+  "truncated_by_probe": false,
+  "content_chars": 5,
+  "reasoning_chars": 84,
+  "reasoning_plain_chars": 0
+ },
+ {
+  "name": "ds_enable_thinking",
+  "model": "deepseek-pro",
+  "rootAiType": "xinference",
+  "prompt": "If 8x+3=75, what is x? Answer briefly. Probe id D4Q7.",
+  "extras": {
+   "enable_thinking": true,
+   "imageUrl": "",
+   "imageUrls": []
+  },
+  "spec_note": "",
+  "request_field_names": [
+   "aiSecType",
+   "aiType",
+   "chatInfo",
+   "enable_thinking",
+   "imageUrl",
+   "imageUrls",
+   "maxToken",
+   "messages",
+   "promptTokens",
+   "rootAiType",
+   "stream",
+   "type"
+  ],
+  "http_status": 200,
+  "error": "",
+  "content": "9",
+  "reasoning_content": "",
+  "reasoning_plain": "",
+  "finish_reason": "stop",
+  "usage_events": [],
+  "other_events": [
+   "{\"totalTokens\":24,\"promptTokens\":23,\"completionTokens\":1,\"answerGroupId\":\"1451179790483730433\"}"
+  ],
+  "event_top_keys": [
+   "choices",
+   "created",
+   "id",
+   "model",
+   "object",
+   "other"
+  ],
+  "delta_keys": [
+   "content",
+   "role"
+  ],
+  "sse_event_count": 4,
+  "non_json_lines": [],
+  "elapsed_s": 0.17,
+  "truncated_by_probe": false,
+  "content_chars": 1,
+  "reasoning_chars": 0,
+  "reasoning_plain_chars": 0
+ },
+ {
+  "name": "kimi_think_true_effort_low",
+  "model": "Kimi-k3",
+  "rootAiType": "xinference",
+  "prompt": "If 2x+9=33, what is x? Answer briefly. Probe id D4Q8.",
+  "extras": {
+   "thinking": true,
+   "reasoning_effort": "low",
+   "imageUrl": "",
+   "imageUrls": []
+  },
+  "spec_note": "",
+  "request_field_names": [
+   "aiSecType",
+   "aiType",
+   "chatInfo",
+   "imageUrl",
+   "imageUrls",
+   "maxToken",
+   "messages",
+   "promptTokens",
+   "reasoning_effort",
+   "rootAiType",
+   "stream",
+   "thinking",
+   "type"
+  ],
+  "http_status": 200,
+  "error": "",
+  "content": "x = 12",
+  "reasoning_content": "I'll respond briefly. Solve 2x+9=33 => 2x=24 => x=12. User includes Probe id D4Q8 perhaps no need mention. Respond x = 12.",
+  "reasoning_plain": "",
+  "finish_reason": "stop",
+  "usage_events": [],
+  "other_events": [
+   "{\"totalTokens\":74,\"promptTokens\":23,\"completionTokens\":51,\"answerGroupId\":\"1451179800118071297\"}"
+  ],
+  "event_top_keys": [
+   "choices",
+   "created",
+   "id",
+   "model",
+   "object",
+   "other"
+  ],
+  "delta_keys": [
+   "content",
+   "reasoning_content",
+   "role"
+  ],
+  "sse_event_count": 19,
+  "non_json_lines": [],
+  "elapsed_s": 1.17,
+  "truncated_by_probe": false,
+  "content_chars": 6,
+  "reasoning_chars": 122,
+  "reasoning_plain_chars": 0
+ },
+ {
+  "name": "kimi_think_true_effort_high",
+  "model": "Kimi-k3",
+  "rootAiType": "xinference",
+  "prompt": "If 3x+10=46, what is x? Answer briefly. Probe id D4Q9.",
+  "extras": {
+   "thinking": true,
+   "reasoning_effort": "high",
+   "imageUrl": "",
+   "imageUrls": []
+  },
+  "spec_note": "",
+  "request_field_names": [
+   "aiSecType",
+   "aiType",
+   "chatInfo",
+   "imageUrl",
+   "imageUrls",
+   "maxToken",
+   "messages",
+   "promptTokens",
+   "reasoning_effort",
+   "rootAiType",
+   "stream",
+   "thinking",
+   "type"
+  ],
+  "http_status": 200,
+  "error": "",
+  "content": "\\(x = 12\\)",
+  "reasoning_content": "I need solve 3x+10=46, 3x=36, x=12. Briefly. User probe id likely irrelevant. I'll respond concise. Perhaps show x=12. Ensure no issue. I can respond **x = 12**.",
+  "reasoning_plain": "",
+  "finish_reason": "stop",
+  "usage_events": [],
+  "other_events": [
+   "{\"totalTokens\":88,\"promptTokens\":23,\"completionTokens\":65,\"answerGroupId\":\"1451179809475563521\"}"
+  ],
+  "event_top_keys": [
+   "choices",
+   "created",
+   "id",
+   "model",
+   "object",
+   "other"
+  ],
+  "delta_keys": [
+   "content",
+   "reasoning_content",
+   "role"
+  ],
+  "sse_event_count": 19,
+  "non_json_lines": [],
+  "elapsed_s": 1.23,
+  "truncated_by_probe": false,
+  "content_chars": 10,
+  "reasoning_chars": 161,
+  "reasoning_plain_chars": 0
+ },
+ {
+  "name": "kimi_think_true_repeat",
+  "model": "Kimi-k3",
+  "rootAiType": "xinference",
+  "prompt": "If 5x+8=43, what is x? Answer briefly. Probe id D4Q10.",
+  "extras": {
+   "thinking": true,
+   "imageUrl": "",
+   "imageUrls": []
+  },
+  "spec_note": "",
+  "request_field_names": [
+   "aiSecType",
+   "aiType",
+   "chatInfo",
+   "imageUrl",
+   "imageUrls",
+   "maxToken",
+   "messages",
+   "promptTokens",
+   "rootAiType",
+   "stream",
+   "thinking",
+   "type"
+  ],
+  "http_status": 200,
+  "error": "",
+  "content": "x = 7",
+  "reasoning_content": "Kimi will respond with简要 x=7. Make sure arithmetic 5x+8=43 =>5x=35 x=7. \"x = 7\". Probe id no need mention. Respond brief.",
+  "reasoning_plain": "",
+  "finish_reason": "stop",
+  "usage_events": [],
+  "other_events": [
+   "{\"totalTokens\":76,\"promptTokens\":23,\"completionTokens\":53,\"answerGroupId\":\"1451179817851564033\"}"
+  ],
+  "event_top_keys": [
+   "choices",
+   "created",
+   "id",
+   "model",
+   "object",
+   "other"
+  ],
+  "delta_keys": [
+   "content",
+   "reasoning_content",
+   "role"
+  ],
+  "sse_event_count": 19,
+  "non_json_lines": [],
+  "elapsed_s": 1.12,
+  "truncated_by_probe": false,
+  "content_chars": 5,
+  "reasoning_chars": 121,
+  "reasoning_plain_chars": 0
+ },
+ {
+  "name": "glm_think_true_hard",
+  "model": "chatglm",
+  "rootAiType": "xinference",
+  "prompt": "A bat and ball cost 1.10 total; bat costs 1.00 more than ball. Ball cost? Brief. Probe id D4Q11.",
+  "extras": {
+   "thinking": true,
+   "imageUrl": "",
+   "imageUrls": []
+  },
+  "spec_note": "",
+  "request_field_names": [
+   "aiSecType",
+   "aiType",
+   "chatInfo",
+   "imageUrl",
+   "imageUrls",
+   "maxToken",
+   "messages",
+   "promptTokens",
+   "rootAiType",
+   "stream",
+   "thinking",
+   "type"
+  ],
+  "http_status": 200,
+  "error": "",
+  "content": "**$0.05**\n\nIf the ball costs $0.05, the bat costs $1.05 (exactly $1.00 more), and together: $0.05 + $1.05 = $1.10. ✓\n\nThe intuitive answer ($0.10) fails: that would make the bat $1.10, but then the bat is only $1.00 more than the ball when the total is $1.20, not $1.10.",
+  "reasoning_content": "Classic: ball = $0.05.",
+  "reasoning_plain": "",
+  "finish_reason": "stop",
+  "usage_events": [],
+  "other_events": [
+   "{\"totalTokens\":147,\"promptTokens\":33,\"completionTokens\":114,\"answerGroupId\":\"1451179824214323201\"}"
+  ],
+  "event_top_keys": [
+   "choices",
+   "created",
+   "id",
+   "model",
+   "object",
+   "other"
+  ],
+  "delta_keys": [
+   "content",
+   "reasoning_content",
+   "role"
+  ],
+  "sse_event_count": 31,
+  "non_json_lines": [],
+  "elapsed_s": 0.52,
+  "truncated_by_probe": false,
+  "content_chars": 270,
+  "reasoning_chars": 22,
+  "reasoning_plain_chars": 0
+ },
+ {
+  "name": "glm_think_false_hard",
+  "model": "chatglm",
+  "rootAiType": "xinference",
+  "prompt": "A book and pen cost 2.20 total; book costs 2.00 more than pen. Pen cost? Brief. Probe id D4Q12.",
+  "extras": {
+   "thinking": false,
+   "imageUrl": "",
+   "imageUrls": []
+  },
+  "spec_note": "",
+  "request_field_names": [
+   "aiSecType",
+   "aiType",
+   "chatInfo",
+   "imageUrl",
+   "imageUrls",
+   "maxToken",
+   "messages",
+   "promptTokens",
+   "rootAiType",
+   "stream",
+   "thinking",
+   "type"
+  ],
+  "http_status": 200,
+  "error": "",
+  "content": "**0.10**\n\nBook = pen + 2.00, so: x + (x + 2.00) = 2.20 → 2x = 0.20 → **x = 0.10**\n\n(Not 0.20 — then the book would cost 2.20, totaling 2.40.)",
+  "reasoning_content": "This is the classic bat-and-ball problem (a variant of the Cognitive Reflection Test). The book and pen together cost 2.20 total. The book costs 2.00 more than the pen. What does the pen cost?\n\nLet pen = x, book = x + 2.00\nx + (x + 2.00) = 2.20\n2x = 0.20\nx = 0.10\n\nThe pen costs 0.10 (10 cents, or £0.10, or 0.20 in whatever currency). The intuitive but wrong answer is 0.20.\n\nThe user wants it brief. Probe ID suggests this is being used to test whether I fall for the intuitive trap. I should give the correct answer with brief algebra.\n\nKeep it brief as requested.",
+  "reasoning_plain": "",
+  "finish_reason": "stop",
+  "usage_events": [],
+  "other_events": [
+   "{\"totalTokens\":276,\"promptTokens\":33,\"completionTokens\":243,\"answerGroupId\":\"1451179833244659713\"}"
+  ],
+  "event_top_keys": [
+   "choices",
+   "created",
+   "id",
+   "model",
+   "object",
+   "other"
+  ],
+  "delta_keys": [
+   "content",
+   "reasoning_content",
+   "role"
+  ],
+  "sse_event_count": 69,
+  "non_json_lines": [],
+  "elapsed_s": 1.15,
+  "truncated_by_probe": false,
+  "content_chars": 141,
+  "reasoning_chars": 567,
+  "reasoning_plain_chars": 0
+ },
+ {
+  "name": "glm_think_true_hard2",
+  "model": "chatglm",
+  "rootAiType": "xinference",
+  "prompt": "If 11x+7=95, what is x? Brief. Probe id D4Q13.",
+  "extras": {
+   "thinking": true,
+   "imageUrl": "",
+   "imageUrls": []
+  },
+  "spec_note": "",
+  "request_field_names": [
+   "aiSecType",
+   "aiType",
+   "chatInfo",
+   "imageUrl",
+   "imageUrls",
+   "maxToken",
+   "messages",
+   "promptTokens",
+   "rootAiType",
+   "stream",
+   "thinking",
+   "type"
+  ],
+  "http_status": 200,
+  "error": "",
+  "content": "**x = 8**\n\n11x + 7 = 95 → 11x = 88 → x = 88 ÷ 11 = 8",
+  "reasoning_content": "11x = 88, x = 8.",
+  "reasoning_plain": "",
+  "finish_reason": "stop",
+  "usage_events": [],
+  "other_events": [
+   "{\"totalTokens\":70,\"promptTokens\":22,\"completionTokens\":48,\"answerGroupId\":\"1451179839246708737\"}"
+  ],
+  "event_top_keys": [
+   "choices",
+   "created",
+   "id",
+   "model",
+   "object",
+   "other"
+  ],
+  "delta_keys": [
+   "content",
+   "reasoning_content",
+   "role"
+  ],
+  "sse_event_count": 11,
+  "non_json_lines": [],
+  "elapsed_s": 0.43,
+  "truncated_by_probe": false,
+  "content_chars": 52,
+  "reasoning_chars": 16,
+  "reasoning_plain_chars": 0
+ },
+ {
+  "name": "glm_think_false_hard2",
+  "model": "chatglm",
+  "rootAiType": "xinference",
+  "prompt": "If 13x+8=112, what is x? Brief. Probe id D4Q14.",
+  "extras": {
+   "thinking": false,
+   "imageUrl": "",
+   "imageUrls": []
+  },
+  "spec_note": "",
+  "request_field_names": [
+   "aiSecType",
+   "aiType",
+   "chatInfo",
+   "imageUrl",
+   "imageUrls",
+   "maxToken",
+   "messages",
+   "promptTokens",
+   "rootAiType",
+   "stream",
+   "thinking",
+   "type"
+  ],
+  "http_status": 200,
+  "error": "",
+  "content": "x = 8",
+  "reasoning_content": "We need answer brief. Need solve equation. 13x+8=112 =>13x=104 =>x=8. Need maybe mention. User says Brief. Probe id D4Q14. Could just answer x=8. Ensure no mention probe? Probably fine.",
+  "reasoning_plain": "",
+  "finish_reason": "stop",
+  "usage_events": [],
+  "other_events": [
+   "{\"totalTokens\":86,\"promptTokens\":22,\"completionTokens\":64,\"answerGroupId\":\"1451179845911457793\"}"
+  ],
+  "event_top_keys": [
+   "choices",
+   "created",
+   "id",
+   "model",
+   "object",
+   "other"
+  ],
+  "delta_keys": [
+   "content",
+   "reasoning_content",
+   "role"
+  ],
+  "sse_event_count": 23,
+  "non_json_lines": [],
+  "elapsed_s": 0.59,
+  "truncated_by_probe": false,
+  "content_chars": 5,
+  "reasoning_chars": 185,
+  "reasoning_plain_chars": 0
+ },
+ {
+  "name": "glm_no_think_field_control",
+  "model": "chatglm",
+  "rootAiType": "xinference",
+  "prompt": "If 17x+6=108, what is x? Brief. Probe id F5Q1.",
+  "extras": {
+   "imageUrl": "",
+   "imageUrls": []
+  },
+  "spec_note": "",
+  "request_field_names": [
+   "aiSecType",
+   "aiType",
+   "chatInfo",
+   "imageUrl",
+   "imageUrls",
+   "maxToken",
+   "messages",
+   "promptTokens",
+   "rootAiType",
+   "stream",
+   "type"
+  ],
+  "http_status": 200,
+  "error": "",
+  "content": "x = 6",
+  "reasoning_content": "We need answer brief. Need solve. Equation 17x+6=108 => 17x=102 x=6. Need just answer.",
+  "reasoning_plain": "",
+  "finish_reason": "stop",
+  "usage_events": [],
+  "other_events": [
+   "{\"totalTokens\":60,\"promptTokens\":22,\"completionTokens\":38,\"answerGroupId\":\"1451179974231994369\"}"
+  ],
+  "event_top_keys": [
+   "choices",
+   "created",
+   "id",
+   "model",
+   "object",
+   "other"
+  ],
+  "delta_keys": [
+   "content",
+   "reasoning_content",
+   "role"
+  ],
+  "sse_event_count": 13,
+  "non_json_lines": [],
+  "elapsed_s": 0.29,
+  "truncated_by_probe": false,
+  "content_chars": 5,
+  "reasoning_chars": 86,
+  "reasoning_plain_chars": 0
+ },
+ {
+  "name": "ds_two_images",
+  "model": "deepseek-pro",
+  "rootAiType": "xinference",
+  "prompt": "List the colors and shapes of the two images. Brief. Probe id F5Q2.",
+  "extras": {
+   "imageUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAIAAADYYG7QAAAAU0lEQVR42u3YsQkAIAwAQRVXcAL3H8kJHCLWFpaC4H2bIgfpkiMivVRJjwUEBHS7ehqM1m7v7nM6GRAQEBAQEBAQEBAQEBAQEBDQXvY4BwL6DbQAWYAJW9BYSS4AAAAASUVORK5CYII=",
+   "imageUrls": [
+    "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAIAAADYYG7QAAAAU0lEQVR42u3YsQkAIAwAQRVXcAL3H8kJHCLWFpaC4H2bIgfpkiMivVRJjwUEBHS7ehqM1m7v7nM6GRAQEBAQEBAQEBAQEBAQEBDQXvY4BwL6DbQAWYAJW9BYSS4AAAAASUVORK5CYII=",
+    "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAIAAADYYG7QAAAAuklEQVR42u2Y0Q2AIAxEpXEFh3AW53UWh3AIHECDR0uBJtdPk16edwEKKee8zFSyTFYEIhCBvGs19m/n/v54H5daMOk2xk+OJmTVQCCKGku8aWq7UId0KAqrpBsNqBNwH2plD6gmPWkQzVCRedjzq8zDVQ3kl1dZn5ERiEDDgCxzsWU2YmQWIL/UCsrRIvMwqawpxv7mF4+Yq6yVSYhO3VVaPSThvyROuuqu+K8fCNmA9yGeZQQiUFygBzanUUPssVQVAAAAAElFTkSuQmCC"
+   ]
+  },
+  "spec_note": "",
+  "request_field_names": [
+   "aiSecType",
+   "aiType",
+   "chatInfo",
+   "imageUrl",
+   "imageUrls",
+   "maxToken",
+   "messages",
+   "promptTokens",
+   "rootAiType",
+   "stream",
+   "type"
+  ],
+  "http_status": 200,
+  "error": "",
+  "content": "Image 1: a red square on a white background.\n\nImage 2: a green circle on a white background.",
+  "reasoning_content": "",
+  "reasoning_plain": "",
+  "finish_reason": "stop",
+  "usage_events": [],
+  "other_events": [
+   "{\"totalTokens\":553,\"promptTokens\":529,\"completionTokens\":24,\"answerGroupId\":\"1451179979890110465\"}"
+  ],
+  "event_top_keys": [
+   "choices",
+   "created",
+   "id",
+   "model",
+   "object",
+   "other"
+  ],
+  "delta_keys": [
+   "content",
+   "role"
+  ],
+  "sse_event_count": 9,
+  "non_json_lines": [],
+  "elapsed_s": 0.35,
+  "truncated_by_probe": false,
+  "content_chars": 92,
+  "reasoning_chars": 0,
+  "reasoning_plain_chars": 0
+ },
+ {
+  "name": "ds_history_img",
+  "model": "deepseek-pro",
+  "rootAiType": "xinference",
+  "prompt": "What color was the shape in the image above? One word. Probe id F5Q3.",
+  "extras": {
+   "imageUrl": "",
+   "imageUrls": []
+  },
+  "spec_note": "",
+  "request_field_names": [
+   "aiSecType",
+   "aiType",
+   "chatInfo",
+   "imageUrl",
+   "imageUrls",
+   "maxToken",
+   "messages",
+   "promptTokens",
+   "rootAiType",
+   "stream",
+   "type"
+  ],
+  "http_status": 200,
+  "error": "",
+  "content": "Green",
+  "reasoning_content": "",
+  "reasoning_plain": "",
+  "finish_reason": "stop",
+  "usage_events": [],
+  "other_events": [
+   "{\"totalTokens\":280,\"promptTokens\":279,\"completionTokens\":1,\"answerGroupId\":\"1451179985074270209\"}"
+  ],
+  "event_top_keys": [
+   "choices",
+   "created",
+   "id",
+   "model",
+   "object",
+   "other"
+  ],
+  "delta_keys": [
+   "content",
+   "role"
+  ],
+  "sse_event_count": 4,
+  "non_json_lines": [],
+  "elapsed_s": 0.24,
+  "truncated_by_probe": false,
+  "content_chars": 5,
+  "reasoning_chars": 0,
+  "reasoning_plain_chars": 0
+ },
+ {
+  "name": "ds_curr_in_messages",
+  "model": "deepseek-pro",
+  "rootAiType": "xinference",
+  "prompt": "What color is the shape in the image? One word. Probe id F5Q4.",
+  "extras": {
+   "imageUrl": "",
+   "imageUrls": []
+  },
+  "spec_note": "",
+  "request_field_names": [
+   "aiSecType",
+   "aiType",
+   "chatInfo",
+   "imageUrl",
+   "imageUrls",
+   "maxToken",
+   "messages",
+   "promptTokens",
+   "rootAiType",
+   "stream",
+   "type"
+  ],
+  "http_status": 200,
+  "error": "",
+  "content": "Blue",
+  "reasoning_content": "",
+  "reasoning_plain": "",
+  "finish_reason": "stop",
+  "usage_events": [],
+  "other_events": [
+   "{\"totalTokens\":280,\"promptTokens\":279,\"completionTokens\":1,\"answerGroupId\":\"1451179990971486209\"}"
+  ],
+  "event_top_keys": [
+   "choices",
+   "created",
+   "id",
+   "model",
+   "object",
+   "other"
+  ],
+  "delta_keys": [
+   "content",
+   "role"
+  ],
+  "sse_event_count": 4,
+  "non_json_lines": [],
+  "elapsed_s": 0.28,
+  "truncated_by_probe": false,
+  "content_chars": 4,
+  "reasoning_chars": 0,
+  "reasoning_plain_chars": 0
+ },
+ {
+  "name": "ds_effort_banana",
+  "model": "deepseek-pro",
+  "rootAiType": "xinference",
+  "prompt": "If 19x+5=100, what is x? Brief. Probe id F5Q5.",
+  "extras": {
+   "thinking": true,
+   "reasoning_effort": "banana",
+   "imageUrl": "",
+   "imageUrls": []
+  },
+  "spec_note": "",
+  "request_field_names": [
+   "aiSecType",
+   "aiType",
+   "chatInfo",
+   "imageUrl",
+   "imageUrls",
+   "maxToken",
+   "messages",
+   "promptTokens",
+   "reasoning_effort",
+   "rootAiType",
+   "stream",
+   "thinking",
+   "type"
+  ],
+  "http_status": 200,
+  "error": "",
+  "content": "x = 5.",
+  "reasoning_content": "We need answer. Need solve 19x+5=100 =>19x=95 => x=5. Brief. Probe id F5Q5 maybe mention? Just answer.",
+  "reasoning_plain": "",
+  "finish_reason": "stop",
+  "usage_events": [],
+  "other_events": [
+   "{\"totalTokens\":68,\"promptTokens\":22,\"completionTokens\":46,\"answerGroupId\":\"1451179996143038465\"}"
+  ],
+  "event_top_keys": [
+   "choices",
+   "created",
+   "id",
+   "model",
+   "object",
+   "other"
+  ],
+  "delta_keys": [
+   "content",
+   "reasoning_content",
+   "role"
+  ],
+  "sse_event_count": 16,
+  "non_json_lines": [],
+  "elapsed_s": 0.36,
+  "truncated_by_probe": false,
+  "content_chars": 6,
+  "reasoning_chars": 102,
+  "reasoning_plain_chars": 0
+ },
+ {
+  "name": "ds_thinking_weird",
+  "model": "deepseek-pro",
+  "rootAiType": "xinference",
+  "prompt": "If 21x+4=109, what is x? Brief. Probe id F5Q6.",
+  "extras": {
+   "thinking": "yes",
+   "imageUrl": "",
+   "imageUrls": []
+  },
+  "spec_note": "",
+  "request_field_names": [
+   "aiSecType",
+   "aiType",
+   "chatInfo",
+   "imageUrl",
+   "imageUrls",
+   "maxToken",
+   "messages",
+   "promptTokens",
+   "rootAiType",
+   "stream",
+   "thinking",
+   "type"
+  ],
+  "http_status": 200,
+  "error": "",
+  "content": "",
+  "reasoning_content": "",
+  "reasoning_plain": "",
+  "finish_reason": null,
+  "usage_events": [],
+  "other_events": [],
+  "event_top_keys": [],
+  "delta_keys": [],
+  "sse_event_count": 0,
+  "non_json_lines": [
+   "{\"success\":false,\"message\":\"系统内部错误，请联系管理员\",\"code\":500,\"result\":null,\"timestamp\":1797594673762}"
+  ],
+  "elapsed_s": 0.04,
+  "truncated_by_probe": false,
+  "content_chars": 0,
+  "reasoning_chars": 0,
+  "reasoning_plain_chars": 0
+ },
+ {
+  "name": "kimi_chat_template_false",
+  "model": "Kimi-k3",
+  "rootAiType": "xinference",
+  "prompt": "If 23x+3=95, what is x? Brief. Probe id F5Q7.",
+  "extras": {
+   "chat_template_kwargs": {
+    "thinking": false
+   },
+   "imageUrl": "",
+   "imageUrls": []
+  },
+  "spec_note": "",
+  "request_field_names": [
+   "aiSecType",
+   "aiType",
+   "chatInfo",
+   "chat_template_kwargs",
+   "imageUrl",
+   "imageUrls",
+   "maxToken",
+   "messages",
+   "promptTokens",
+   "rootAiType",
+   "stream",
+   "type"
+  ],
+  "http_status": 200,
+  "error": "",
+  "content": "23x = 92, so x = **4**.",
+  "reasoning_content": "",
+  "reasoning_plain": "",
+  "finish_reason": "stop",
+  "usage_events": [],
+  "other_events": [
+   "{\"totalTokens\":35,\"promptTokens\":22,\"completionTokens\":13,\"answerGroupId\":\"1451180008105218049\"}"
+  ],
+  "event_top_keys": [
+   "choices",
+   "created",
+   "id",
+   "model",
+   "object",
+   "other"
+  ],
+  "delta_keys": [
+   "content",
+   "role"
+  ],
+  "sse_event_count": 7,
+  "non_json_lines": [],
+  "elapsed_s": 0.68,
+  "truncated_by_probe": false,
+  "content_chars": 23,
+  "reasoning_chars": 0,
+  "reasoning_plain_chars": 0
+ },
+ {
+  "name": "glm_t_true_1",
+  "model": "chatglm",
+  "rootAiType": "xinference",
+  "prompt": "If 2x+3=17, what is x? Brief. Probe id G6Q1.",
+  "extras": {
+   "thinking": true,
+   "imageUrl": "",
+   "imageUrls": []
+  },
+  "spec_note": "",
+  "request_field_names": [
+   "aiSecType",
+   "aiType",
+   "chatInfo",
+   "imageUrl",
+   "imageUrls",
+   "maxToken",
+   "messages",
+   "promptTokens",
+   "rootAiType",
+   "stream",
+   "thinking",
+   "type"
+  ],
+  "http_status": 200,
+  "error": "",
+  "content": "**x = 7**\n\n2x + 3 = 17 → 2x = 14 → x = 7",
+  "reasoning_content": "Solve: 2x = 14, x = 7.",
+  "reasoning_plain": "",
+  "finish_reason": "stop",
+  "usage_events": [],
+  "other_events": [
+   "{\"totalTokens\":67,\"promptTokens\":22,\"completionTokens\":45,\"answerGroupId\":\"1451180115659755521\"}"
+  ],
+  "event_top_keys": [
+   "choices",
+   "created",
+   "id",
+   "model",
+   "object",
+   "other"
+  ],
+  "delta_keys": [
+   "content",
+   "reasoning_content",
+   "role"
+  ],
+  "sse_event_count": 11,
+  "non_json_lines": [],
+  "elapsed_s": 2.41,
+  "truncated_by_probe": false,
+  "content_chars": 40,
+  "reasoning_chars": 22,
+  "reasoning_plain_chars": 0
+ },
+ {
+  "name": "glm_t_true_2",
+  "model": "chatglm",
+  "rootAiType": "xinference",
+  "prompt": "If 4x+5=33, what is x? Brief. Probe id G6Q2.",
+  "extras": {
+   "thinking": true,
+   "imageUrl": "",
+   "imageUrls": []
+  },
+  "spec_note": "",
+  "request_field_names": [
+   "aiSecType",
+   "aiType",
+   "chatInfo",
+   "imageUrl",
+   "imageUrls",
+   "maxToken",
+   "messages",
+   "promptTokens",
+   "rootAiType",
+   "stream",
+   "thinking",
+   "type"
+  ],
+  "http_status": 200,
+  "error": "",
+  "content": "x = 7",
+  "reasoning_content": "",
+  "reasoning_plain": "",
+  "finish_reason": "stop",
+  "usage_events": [],
+  "other_events": [
+   "{\"totalTokens\":26,\"promptTokens\":22,\"completionTokens\":4,\"answerGroupId\":\"1451180120957161473\"}"
+  ],
+  "event_top_keys": [
+   "choices",
+   "created",
+   "id",
+   "model",
+   "object",
+   "other"
+  ],
+  "delta_keys": [
+   "content",
+   "role"
+  ],
+  "sse_event_count": 5,
+  "non_json_lines": [],
+  "elapsed_s": 0.26,
+  "truncated_by_probe": false,
+  "content_chars": 5,
+  "reasoning_chars": 0,
+  "reasoning_plain_chars": 0
+ },
+ {
+  "name": "glm_t_false_1",
+  "model": "chatglm",
+  "rootAiType": "xinference",
+  "prompt": "If 6x+7=49, what is x? Brief. Probe id G6Q3.",
+  "extras": {
+   "thinking": false,
+   "imageUrl": "",
+   "imageUrls": []
+  },
+  "spec_note": "",
+  "request_field_names": [
+   "aiSecType",
+   "aiType",
+   "chatInfo",
+   "imageUrl",
+   "imageUrls",
+   "maxToken",
+   "messages",
+   "promptTokens",
+   "rootAiType",
+   "stream",
+   "thinking",
+   "type"
+  ],
+  "http_status": 200,
+  "error": "",
+  "content": "x = 7",
+  "reasoning_content": "We need answer user asks solve 6x+7=49 what is x? Brief. Probe id G6Q3. Need probably ignore probe id. Compute 6x=42 x=7. Need brief maybe include steps. Final likely \"x = 7\". Ensure no overdo.",
+  "reasoning_plain": "",
+  "finish_reason": "stop",
+  "usage_events": [],
+  "other_events": [
+   "{\"totalTokens\":87,\"promptTokens\":22,\"completionTokens\":65,\"answerGroupId\":\"1451180126824968193\"}"
+  ],
+  "event_top_keys": [
+   "choices",
+   "created",
+   "id",
+   "model",
+   "object",
+   "other"
+  ],
+  "delta_keys": [
+   "content",
+   "reasoning_content",
+   "role"
+  ],
+  "sse_event_count": 24,
+  "non_json_lines": [],
+  "elapsed_s": 0.52,
+  "truncated_by_probe": false,
+  "content_chars": 5,
+  "reasoning_chars": 193,
+  "reasoning_plain_chars": 0
+ },
+ {
+  "name": "glm_t_false_2",
+  "model": "chatglm",
+  "rootAiType": "xinference",
+  "prompt": "If 8x+9=65, what is x? Brief. Probe id G6Q4.",
+  "extras": {
+   "thinking": false,
+   "imageUrl": "",
+   "imageUrls": []
+  },
+  "spec_note": "",
+  "request_field_names": [
+   "aiSecType",
+   "aiType",
+   "chatInfo",
+   "imageUrl",
+   "imageUrls",
+   "maxToken",
+   "messages",
+   "promptTokens",
+   "rootAiType",
+   "stream",
+   "thinking",
+   "type"
+  ],
+  "http_status": 200,
+  "error": "",
+  "content": "x = 7",
+  "reasoning_content": "We need answer brief. Need solve. 8x+9=65 -> 8x=56 x=7. Need likely \"x=7\".",
+  "reasoning_plain": "",
+  "finish_reason": "stop",
+  "usage_events": [],
+  "other_events": [
+   "{\"totalTokens\":62,\"promptTokens\":22,\"completionTokens\":40,\"answerGroupId\":\"1451180132369838081\"}"
+  ],
+  "event_top_keys": [
+   "choices",
+   "created",
+   "id",
+   "model",
+   "object",
+   "other"
+  ],
+  "delta_keys": [
+   "content",
+   "reasoning_content",
+   "role"
+  ],
+  "sse_event_count": 15,
+  "non_json_lines": [],
+  "elapsed_s": 0.32,
+  "truncated_by_probe": false,
+  "content_chars": 5,
+  "reasoning_chars": 74,
+  "reasoning_plain_chars": 0
+ },
+ {
+  "name": "glm_ctk_true_only",
+  "model": "chatglm",
+  "rootAiType": "xinference",
+  "prompt": "If 10x+11=81, what is x? Brief. Probe id G6Q5.",
+  "extras": {
+   "chat_template_kwargs": {
+    "thinking": true,
+    "reasoning_effort": "high"
+   },
+   "imageUrl": "",
+   "imageUrls": []
+  },
+  "spec_note": "",
+  "request_field_names": [
+   "aiSecType",
+   "aiType",
+   "chatInfo",
+   "chat_template_kwargs",
+   "imageUrl",
+   "imageUrls",
+   "maxToken",
+   "messages",
+   "promptTokens",
+   "rootAiType",
+   "stream",
+   "type"
+  ],
+  "http_status": 200,
+  "error": "",
+  "content": "x = 7",
+  "reasoning_content": "We need answer user asks simple algebra brief. Need maybe include steps? Probe id irrelevant? Need answer x=7. Must be careful? 10x+11=81 subtract 11 ->10x=70 -> x=7. Need maybe final \"x=7\".",
+  "reasoning_plain": "",
+  "finish_reason": "stop",
+  "usage_events": [],
+  "other_events": [
+   "{\"totalTokens\":87,\"promptTokens\":22,\"completionTokens\":65,\"answerGroupId\":\"1451180140037050369\"}"
+  ],
+  "event_top_keys": [
+   "choices",
+   "created",
+   "id",
+   "model",
+   "object",
+   "other"
+  ],
+  "delta_keys": [
+   "content",
+   "reasoning_content",
+   "role"
+  ],
+  "sse_event_count": 29,
+  "non_json_lines": [],
+  "elapsed_s": 0.7,
+  "truncated_by_probe": false,
+  "content_chars": 5,
+  "reasoning_chars": 190,
+  "reasoning_plain_chars": 0
+ },
+ {
+  "name": "kimi_ctk_true_only",
+  "model": "Kimi-k3",
+  "rootAiType": "xinference",
+  "prompt": "If 12x+13=97, what is x? Brief. Probe id G6Q6.",
+  "extras": {
+   "chat_template_kwargs": {
+    "thinking": true,
+    "reasoning_effort": "high"
+   },
+   "imageUrl": "",
+   "imageUrls": []
+  },
+  "spec_note": "",
+  "request_field_names": [
+   "aiSecType",
+   "aiType",
+   "chatInfo",
+   "chat_template_kwargs",
+   "imageUrl",
+   "imageUrls",
+   "maxToken",
+   "messages",
+   "promptTokens",
+   "rootAiType",
+   "stream",
+   "type"
+  ],
+  "http_status": 200,
+  "error": "",
+  "content": "Subtract 13 from both sides: 12x = 84. Divide by 12: x = 7.",
+  "reasoning_content": "",
+  "reasoning_plain": "",
+  "finish_reason": "stop",
+  "usage_events": [],
+  "other_events": [
+   "{\"totalTokens\":47,\"promptTokens\":22,\"completionTokens\":25,\"answerGroupId\":\"1451180147809095681\"}"
+  ],
+  "event_top_keys": [
+   "choices",
+   "created",
+   "id",
+   "model",
+   "object",
+   "other"
+  ],
+  "delta_keys": [
+   "content",
+   "role"
+  ],
+  "sse_event_count": 9,
+  "non_json_lines": [],
+  "elapsed_s": 0.85,
+  "truncated_by_probe": false,
+  "content_chars": 59,
+  "reasoning_chars": 0,
+  "reasoning_plain_chars": 0
+ },
+ {
+  "name": "kimi_effort_only",
+  "model": "Kimi-k3",
+  "rootAiType": "xinference",
+  "prompt": "If 14x+15=113, what is x? Brief. Probe id G6Q7.",
+  "extras": {
+   "reasoning_effort": "high",
+   "imageUrl": "",
+   "imageUrls": []
+  },
+  "spec_note": "",
+  "request_field_names": [
+   "aiSecType",
+   "aiType",
+   "chatInfo",
+   "imageUrl",
+   "imageUrls",
+   "maxToken",
+   "messages",
+   "promptTokens",
+   "reasoning_effort",
+   "rootAiType",
+   "stream",
+   "type"
+  ],
+  "http_status": 200,
+  "error": "",
+  "content": "7",
+  "reasoning_content": "",
+  "reasoning_plain": "",
+  "finish_reason": "stop",
+  "usage_events": [],
+  "other_events": [
+   "{\"totalTokens\":23,\"promptTokens\":22,\"completionTokens\":1,\"answerGroupId\":\"1451180154633228289\"}"
+  ],
+  "event_top_keys": [
+   "choices",
+   "created",
+   "id",
+   "model",
+   "object",
+   "other"
+  ],
+  "delta_keys": [
+   "content",
+   "role"
+  ],
+  "sse_event_count": 4,
+  "non_json_lines": [],
+  "elapsed_s": 0.63,
+  "truncated_by_probe": false,
+  "content_chars": 1,
+  "reasoning_chars": 0,
+  "reasoning_plain_chars": 0
+ },
+ {
+  "name": "ds_think_true_ctk_false",
+  "model": "deepseek-pro",
+  "rootAiType": "xinference",
+  "prompt": "If 16x+17=129, what is x? Brief. Probe id G6Q8.",
+  "extras": {
+   "thinking": true,
+   "chat_template_kwargs": {
+    "thinking": false
+   },
+   "imageUrl": "",
+   "imageUrls": []
+  },
+  "spec_note": "",
+  "request_field_names": [
+   "aiSecType",
+   "aiType",
+   "chatInfo",
+   "chat_template_kwargs",
+   "imageUrl",
+   "imageUrls",
+   "maxToken",
+   "messages",
+   "promptTokens",
+   "rootAiType",
+   "stream",
+   "thinking",
+   "type"
+  ],
+  "http_status": 200,
+  "error": "",
+  "content": "x = 7.",
+  "reasoning_content": "We need answer solve. 16x +17=129 =>16x=112=>x=7. Brief. Probe id irrelevant maybe mention? \"x = 7.\" Need concise.",
+  "reasoning_plain": "",
+  "finish_reason": "stop",
+  "usage_events": [],
+  "other_events": [
+   "{\"totalTokens\":70,\"promptTokens\":22,\"completionTokens\":48,\"answerGroupId\":\"1451180160530419713\"}"
+  ],
+  "event_top_keys": [
+   "choices",
+   "created",
+   "id",
+   "model",
+   "object",
+   "other"
+  ],
+  "delta_keys": [
+   "content",
+   "reasoning_content",
+   "role"
+  ],
+  "sse_event_count": 16,
+  "non_json_lines": [],
+  "elapsed_s": 0.4,
+  "truncated_by_probe": false,
+  "content_chars": 6,
+  "reasoning_chars": 114,
+  "reasoning_plain_chars": 0
+ },
+ {
+  "name": "ds_think_false_re_high",
+  "model": "deepseek-pro",
+  "rootAiType": "xinference",
+  "prompt": "If 18x+19=145, what is x? Brief. Probe id G6Q9.",
+  "extras": {
+   "thinking": false,
+   "reasoning_effort": "high",
+   "imageUrl": "",
+   "imageUrls": []
+  },
+  "spec_note": "",
+  "request_field_names": [
+   "aiSecType",
+   "aiType",
+   "chatInfo",
+   "imageUrl",
+   "imageUrls",
+   "maxToken",
+   "messages",
+   "promptTokens",
+   "reasoning_effort",
+   "rootAiType",
+   "stream",
+   "thinking",
+   "type"
+  ],
+  "http_status": 200,
+  "error": "",
+  "content": "18x = 126 → x = 7",
+  "reasoning_content": "",
+  "reasoning_plain": "",
+  "finish_reason": "stop",
+  "usage_events": [],
+  "other_events": [
+   "{\"totalTokens\":32,\"promptTokens\":22,\"completionTokens\":10,\"answerGroupId\":\"1451180165903323137\"}"
+  ],
+  "event_top_keys": [
+   "choices",
+   "created",
+   "id",
+   "model",
+   "object",
+   "other"
+  ],
+  "delta_keys": [
+   "content",
+   "role"
+  ],
+  "sse_event_count": 8,
+  "non_json_lines": [],
+  "elapsed_s": 0.28,
+  "truncated_by_probe": false,
+  "content_chars": 17,
+  "reasoning_chars": 0,
+  "reasoning_plain_chars": 0
+ }
+]
