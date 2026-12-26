@@ -7,16 +7,19 @@ import uuid
 from typing import Any, Dict, Generator, List, Optional, Tuple
 
 from config import model_registry
+from provider.format_rescue import rescue_malformed_tool_calls
+from provider.token_count import count_messages_tokens, count_text_tokens
 from provider.genai import (
     _get_empty_tool_retries,
-    estimate_messages_tokens,
-    estimate_text_tokens,
     iter_genai_stream,
 )
 from tools.parsing import extract_tool_calls, find_tool_call_open, tool_call_prefix_len
 from tools.prompts import (
     build_tool_retry_reminder,
+    coerce_mid_conversation_system_messages,
     inject_tool_prompt,
+    model_uses_action_heredoc,
+    model_uses_action_landing_pad,
     normalize_content,
     merge_content,
     flatten_message_content,
@@ -466,6 +469,8 @@ def stream_genai_as_anthropic(
     allowed_tool_names: Optional[set[str]] = None,
     upstream_options: Optional[Dict[str, Any]] = None,
     tool_schemas: Optional[Dict[str, Any]] = None,
+    count_messages: Optional[List[Dict[str, Any]]] = None,
+    count_system: Any = None,
 ) -> Generator[str, None, None]:
     """Stream GenAI response in Anthropic Messages API format."""
     started_at = time.monotonic()
@@ -473,11 +478,18 @@ def stream_genai_as_anthropic(
     content_parts: List[str] = []
     reasoning_parts: List[str] = []
     message_id = f"msg_{uuid.uuid4().hex[:24]}"
-    input_tokens = estimate_messages_tokens(messages)
+    # Prefer the raw client messages (template already filled) when supplied;
+    # otherwise fall back to the converted messages used for the upstream call.
+    if count_messages is not None:
+        input_tokens = count_messages_tokens(
+            count_messages, model, content_extractor=lambda c: anthropic_content_to_text(c)
+        ) + count_text_tokens(anthropic_content_to_text(count_system), model)
+    else:
+        input_tokens = count_messages_tokens(messages, model)
 
-    # 取出最后一条 user 消息作为当前提问（chatInfo），其余作为历史
+    # 先统一转换中途 system 消息，再取出最后一条 user 消息作为当前提问（chatInfo），其余作为历史
     chat_info = ""
-    history_messages = list(messages)
+    history_messages = coerce_mid_conversation_system_messages(messages)
     for index in range(len(history_messages) - 1, -1, -1):
         if history_messages[index].get("role") == "user":
             chat_info = flatten_message_content(history_messages[index].get("content", ""))
@@ -487,19 +499,25 @@ def stream_genai_as_anthropic(
     def write_sse(event: str, data: Dict[str, Any]) -> str:
         return f"event: {event}\ndata: {json.dumps(data, ensure_ascii=False, separators=(',', ':'))}\n\n"
 
-    yield write_sse("message_start", {
-        "type": "message_start",
-        "message": {
-            "id": message_id,
-            "type": "message",
-            "role": "assistant",
-            "model": model,
-            "content": [],
-            "stop_reason": None,
-            "stop_sequence": None,
-            "usage": {"input_tokens": input_tokens, "output_tokens": 0},
-        },
-    })
+    started = False
+
+    def ensure_message_start():
+        nonlocal started
+        if not started:
+            started = True
+            yield write_sse("message_start", {
+                "type": "message_start",
+                "message": {
+                    "id": message_id,
+                    "type": "message",
+                    "role": "assistant",
+                    "model": model,
+                    "content": [],
+                    "stop_reason": None,
+                    "stop_sequence": None,
+                    "usage": {"input_tokens": input_tokens, "output_tokens": 0},
+                },
+            })
 
     next_index = 0
     thinking_index = None
@@ -569,8 +587,16 @@ def stream_genai_as_anthropic(
     else:
         protocol = None
     tool_retries = _get_empty_tool_retries() if allowed_tool_names else 0
+    use_heredoc = protocol == "action" and model_uses_action_heredoc(model)
+    use_landing_pad = protocol == "action" and model_uses_action_landing_pad(model)
     tool_retry_reminder = (
-        build_tool_retry_reminder(protocol, attempt=1)
+        (lambda attempt, after_reasoning_empty=False: build_tool_retry_reminder(
+            protocol,
+            attempt=attempt,
+            after_reasoning_empty=after_reasoning_empty,
+            use_heredoc=use_heredoc,
+            use_landing_pad=use_landing_pad,
+        ))
         if allowed_tool_names else None
     )
     for event in iter_genai_stream(
@@ -581,24 +607,46 @@ def stream_genai_as_anthropic(
         protocol=protocol,
     ):
         if event["type"] == "error":
+            err_obj: Dict[str, Any] = {
+                "type": event.get("error_type") or "api_error",
+                "message": event["message"],
+            }
+            if event.get("code") is not None:
+                err_obj["code"] = event["code"]
+            if event.get("status_code") is not None:
+                err_obj["status_code"] = event["status_code"]
+            if event.get("upstream_status") is not None:
+                err_obj["upstream_status"] = event["upstream_status"]
+            if event.get("upstream_body") is not None:
+                err_obj["upstream_body"] = event["upstream_body"]
+            if event.get("upstream_request_id") is not None:
+                err_obj["upstream_request_id"] = event["upstream_request_id"]
+            if event.get("retry_after") is not None:
+                err_obj["retry_after"] = event["retry_after"]
             yield write_sse("error", {
                 "type": "error",
-                "error": {"type": "api_error", "message": event["message"]},
+                "error": err_obj,
             })
             return
 
+        yield from ensure_message_start()
+
         if event["type"] == "delta":
             reasoning = event.get("reasoning")
-            # thinking block 必须排在所有正文之前，正文开始后无法再插入
-            if reasoning and not (text_block_open or text_block_done or tool_detected):
-                if thinking_index is None:
-                    yield open_thinking_block()
+            # thinking block 必须排在所有正文之前，正文开始后无法再插入；
+            # 迟到的 reasoning 仍计入 reasoning_parts，保证 usage 统计不丢失。
+            if reasoning:
+                if first_token_at is None:
+                    first_token_at = time.monotonic()
                 reasoning_parts.append(reasoning)
-                yield write_sse("content_block_delta", {
-                    "type": "content_block_delta",
-                    "index": thinking_index,
-                    "delta": {"type": "thinking_delta", "thinking": reasoning},
-                })
+                if not (text_block_open or text_block_done or tool_detected):
+                    if thinking_index is None:
+                        yield open_thinking_block()
+                    yield write_sse("content_block_delta", {
+                        "type": "content_block_delta",
+                        "index": thinking_index,
+                        "delta": {"type": "thinking_delta", "thinking": reasoning},
+                    })
 
             content = event.get("content")
             if content:
@@ -614,7 +662,7 @@ def stream_genai_as_anthropic(
                 continue
 
             buffer += content
-            tag_pos = find_tool_call_open(buffer)
+            tag_pos = find_tool_call_open(buffer, allowed_tool_names=allowed_tool_names)
             if tag_pos >= 0:
                 yield from emit_text(buffer[:tag_pos])
                 tool_detected = True
@@ -652,6 +700,16 @@ def stream_genai_as_anthropic(
                 allowed_tool_names=allowed_tool_names,
                 tool_schemas=tool_schemas,
             )
+            if not tool_calls and allowed_tool_names:
+                rescued = rescue_malformed_tool_calls(
+                    tool_buffer,
+                    allowed_tool_names,
+                    tool_schemas=tool_schemas,
+                    config=config,
+                )
+                if rescued:
+                    tool_calls = rescued
+                    remaining = None
             if tool_calls:
                 if remaining:
                     yield from emit_text(remaining)
@@ -696,14 +754,25 @@ def stream_genai_as_anthropic(
         yield from close_thinking_block()
         yield from close_text_block()
 
-        # Calculate output tokens（含思维链）
+        # Calculate output tokens（含思维链）及缓存命中明细
         output_text = "".join(content_parts)
-        output_tokens = estimate_text_tokens(output_text + "".join(reasoning_parts))
+        output_tokens = count_text_tokens(output_text + "".join(reasoning_parts), model)
+        cached_tokens = 0
+        ev_usage = event.get("upstream_usage")
+        if isinstance(ev_usage, dict):
+            pd = ev_usage.get("prompt_tokens_details")
+            if isinstance(pd, dict) and isinstance(pd.get("cached_tokens"), (int, float)):
+                cached_tokens = max(0, min(int(pd["cached_tokens"]), input_tokens))
+
+        delta_usage: Dict[str, Any] = {"output_tokens": output_tokens}
+        if cached_tokens > 0:
+            delta_usage["input_tokens"] = max(0, input_tokens - cached_tokens)
+            delta_usage["cache_read_input_tokens"] = cached_tokens
 
         yield write_sse("message_delta", {
             "type": "message_delta",
             "delta": {"stop_reason": stop_reason, "stop_sequence": None},
-            "usage": {"output_tokens": output_tokens},
+            "usage": delta_usage,
         })
 
         yield write_sse("message_stop", {"type": "message_stop"})

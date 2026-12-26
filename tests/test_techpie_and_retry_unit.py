@@ -72,7 +72,8 @@ def test_iter_genai_stream_surfaces_string_error_and_retries_rate_limit(monkeypa
     events = list(iter_genai_stream("hi", [], "qwen-instruct", 100, cfg))
 
     assert any(e["type"] == "delta" and e.get("content") == "ok" for e in events)
-    assert events[-1] == {"type": "done", "finish_reason": "stop"}
+    assert events[-1]["type"] == "done"
+    assert events[-1]["finish_reason"] == "stop"
     assert len(attempts) == 0
 
 
@@ -95,7 +96,12 @@ def test_iter_genai_stream_emits_string_error_when_not_rate_limit(monkeypatch):
     cfg = Config(token_manager=tm, port=31100, api_key=None, debug=False)
     events = list(iter_genai_stream("hi", [], "qwen-instruct", 100, cfg))
 
-    assert events == [{"type": "error", "message": "Upstream error: backend crashed"}]
+    assert len(events) == 1
+    assert events[0]["type"] == "error"
+    assert events[0]["message"] == "Upstream error: backend crashed"
+    assert events[0]["status_code"] == 502
+    assert events[0]["error_type"] == "upstream_error"
+    assert events[0]["upstream_status"] == 200
 
 
 def test_stream_with_tools_retries_once_on_empty_content(monkeypatch):

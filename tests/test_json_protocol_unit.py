@@ -50,7 +50,8 @@ def test_select_tool_protocol_defaults_and_env(monkeypatch):
     assert select_tool_protocol("chatglm") == "action"
     assert select_tool_protocol("qwen-instruct") == "action"
     assert select_tool_protocol("deepseek-pro") == "action"
-    assert select_tool_protocol("Kimi-k3") == "xml"
+    assert select_tool_protocol("Kimi-k3") == "action"
+    assert select_tool_protocol("GPT-5.5") == "xml"
 
     monkeypatch.setenv("GENAI_TOOL_PROTOCOL", "xml")
     assert select_tool_protocol("chatglm") == "xml"
@@ -390,14 +391,15 @@ def test_action_protocol_few_shot_and_multi_system(monkeypatch):
         {"role": "tool", "tool_call_id": "s1", "content": "data"},
     ]
     result = inject_tool_prompt(messages, TOOLS, protocol="action")
-    # first system gets protocol; second remains untouched (no duplicate prompt)
+    # leading systems merge cleanly into result[0] with a single protocol injection
     assert "```action" in result[0]["content"] or "action" in result[0]["content"]
+    assert "First system" in result[0]["content"]
+    assert "Second system" in result[0]["content"]
     assert result[0]["content"].count("You complete tasks") == 1
-    assert result[1] == {"role": "system", "content": "Second system"}
-    # pseudo-history inserted right after first system
-    assert result[2]["role"] == "user" and result[3]["role"] == "assistant"
-    assert result[3]["content"].startswith("```action")
-    assert "Step result for step_id=s1" in next(m["content"] for m in result if m["role"] == "user" and "Step result" in m["content"])
+    # pseudo-history inserted right after merged leading system
+    assert result[1]["role"] == "user" and result[2]["role"] == "assistant"
+    assert result[2]["content"].startswith("```action")
+    assert any("Step result for step_id=s1" in m["content"] for m in result if m["role"] == "user")
 
 
 def test_action_retry_reminder_changes_nonce_per_attempt(monkeypatch):
@@ -621,13 +623,13 @@ def test_deepseek_system_sanitization_removes_triggers_and_preserves_other_model
     assert "# Working in codebases" in sanitized
     assert "# Your Model" in sanitized
 
-    # chatglm / qwen 保持原行为：sanitize 直接返回原内容，压缩仍由 inject 单独完成
-    for model in ("chatglm", "qwen-instruct"):
-        unchanged = sanitize_system_prompt_for_model(OPENCODE_SYSTEM, model)
-        assert unchanged == OPENCODE_SYSTEM
-        assert "OpenCode" in unchanged
-        assert "# Harness" in unchanged
-        assert "<available_skills>" in unchanged
+    # 默认对四大免费 xinference 模型均启用精简系统提示词（降低原生工具触发并节省缓存前缀）。
+    for model in ("chatglm", "qwen-instruct", "kimi-k3"):
+        sanitized_m = sanitize_system_prompt_for_model(OPENCODE_SYSTEM, model)
+        assert sanitized_m.startswith("You are a helpful AI assistant.")
+        assert "OpenCode" not in sanitized_m
+        assert "# Harness" not in sanitized_m
+        assert "<available_skills>" not in sanitized_m
 
     # env 可关闭
     import os
@@ -638,7 +640,12 @@ def test_deepseek_system_sanitization_removes_triggers_and_preserves_other_model
         os.environ.pop("GENAI_SYSTEM_SANITIZE_MODELS", None)
 
 
-def test_inject_tool_prompt_deepseek_sanitizes_system_and_drops_fewshot():
+def test_inject_tool_prompt_deepseek_sanitizes_system_and_drops_fewshot(monkeypatch):
+    from tools.prompts import (
+        ACTION_HEREDOC_LANDING_PAD_TAIL_ANCHOR,
+        ACTION_TAIL_ANCHOR,
+    )
+
     result = inject_tool_prompt(
         [{"role": "system", "content": OPENCODE_SYSTEM}, {"role": "user", "content": "inspect"}],
         TOOLS,
@@ -650,18 +657,48 @@ def test_inject_tool_prompt_deepseek_sanitizes_system_and_drops_fewshot():
     assert "# Harness" not in system
     assert "available_skills" not in system
     assert '```action' in system
-    # 原始 user 紧随 system：不再插入伪历史 few-shot
-    assert result[1] == {"role": "user", "content": "inspect"}
+    assert "@call" in system
+    assert "Action:" in system
+    # deepseek-pro 默认开启固定 1-Pos/1-Neg 平衡 few-shot（6 条消息），且前缀固定不伤缓存
+    assert result[1]["role"] == "user"
+    assert "```action" in result[2]["content"]
+    assert result[2]["content"].startswith("Action:")
+    assert result[-1] == {"role": "user", "content": "inspect" + ACTION_HEREDOC_LANDING_PAD_TAIL_ANCHOR}
 
-    # chatglm 保留 few-shot 与 compact 后的 OpenCode 内容
+    # 可通过 GENAI_ACTION_FEW_SHOT_MODELS=off 关闭
+    monkeypatch.setenv("GENAI_ACTION_FEW_SHOT_MODELS", "off")
+    result_off = inject_tool_prompt(
+        [{"role": "system", "content": OPENCODE_SYSTEM}, {"role": "user", "content": "inspect"}],
+        TOOLS,
+        protocol="action",
+        model="deepseek-pro",
+    )
+    assert result_off[1] == {"role": "user", "content": "inspect" + ACTION_HEREDOC_LANDING_PAD_TAIL_ANCHOR}
+    monkeypatch.delenv("GENAI_ACTION_FEW_SHOT_MODELS", raising=False)
+
+    # chatglm 同样默认启用 heredoc + landing pad + 1-Pos/1-Neg few-shot
     chatglm = inject_tool_prompt(
         [{"role": "system", "content": OPENCODE_SYSTEM}, {"role": "user", "content": "inspect"}],
         TOOLS,
         protocol="action",
         model="chatglm",
     )
-    assert "OpenCode" in chatglm[0]["content"]
-    assert chatglm[1]["role"] == "user" and "Inspect the demo file." in chatglm[1]["content"]
+    assert "OpenCode" not in chatglm[0]["content"]
+    assert "@call" in chatglm[0]["content"]
+    assert chatglm[1]["role"] == "user"
+    assert chatglm[-1] == {"role": "user", "content": "inspect" + ACTION_HEREDOC_LANDING_PAD_TAIL_ANCHOR}
+
+    # qwen-instruct 保持 L1 JSON-in-action，不启用 heredoc / landing pad / few-shot
+    qwen = inject_tool_prompt(
+        [{"role": "system", "content": OPENCODE_SYSTEM}, {"role": "user", "content": "inspect"}],
+        TOOLS,
+        protocol="action",
+        model="qwen-instruct",
+    )
+    assert "OpenCode" not in qwen[0]["content"]
+    assert '```action' in qwen[0]["content"]
+    assert "@call" not in qwen[0]["content"]
+    assert qwen[1] == {"role": "user", "content": "inspect" + ACTION_TAIL_ANCHOR}
 
 
 def test_retry_rewrites_system_to_minimal_protocol_prompt(monkeypatch):
@@ -669,6 +706,7 @@ def test_retry_rewrites_system_to_minimal_protocol_prompt(monkeypatch):
 
     monkeypatch.setenv("GENAI_EMPTY_TOOL_RETRIES", "1")
     monkeypatch.setenv("GENAI_TOOL_PROTOCOL", "action")
+    monkeypatch.setenv("GENAI_RETRY_REWRITE_SYSTEM", "1")
     monkeypatch.setattr("provider.genai.model_registry.get_root_ai_type", lambda _m, _t: "xinference")
 
     class FakeResp:
@@ -712,8 +750,172 @@ def test_retry_rewrites_system_to_minimal_protocol_prompt(monkeypatch):
     ))
     assert len(seen_systems) == 2
     # first attempt keeps the fuller system; retry collapses to minimal protocol prompt
-    assert "OpenCode" in seen_systems[0]
+    assert "# Communication" in seen_systems[0]
     assert seen_systems[1].startswith("You are a helpful AI assistant.")
-    assert "OpenCode" not in seen_systems[1]
+    assert "# Communication" not in seen_systems[1]
+    assert "All operations in this environment are executed exclusively" in seen_systems[1]
     assert "You complete tasks by invoking operations" in seen_systems[1]
     assert any(e["type"] == "delta" and e.get("content") for e in events)
+
+
+def test_retry_preserves_prefix_cache_by_default(monkeypatch):
+    """默认重试只追加 chatInfo 提醒，不改写 system，避免打断上游 Prefix Cache。"""
+    from provider.genai import iter_genai_stream
+
+    monkeypatch.setenv("GENAI_EMPTY_TOOL_RETRIES", "1")
+    monkeypatch.setenv("GENAI_TOOL_PROTOCOL", "action")
+    monkeypatch.delenv("GENAI_RETRY_REWRITE_SYSTEM", raising=False)
+    monkeypatch.setattr("provider.genai.model_registry.get_root_ai_type", lambda _m, _t: "xinference")
+
+    class FakeResp:
+        status_code = 200
+        text = ""
+        def __init__(self, lines):
+            self._lines = lines
+        def iter_lines(self):
+            return iter(self._lines)
+        def close(self):
+            pass
+
+    attempts = [
+        FakeResp([b'data: {"choices": [{"delta": {}, "finish_reason": "stop"}]}', b"data: [DONE]"]),
+        FakeResp([
+            b'data: {"choices": [{"delta": {"content": "```action\\n{\\"call\\":\\"read\\",\\"arguments\\":{\\"filePath\\":\\"a\\"}}\\n```"}, "finish_reason": null}]}',
+            b'data: {"choices": [{"delta": {}, "finish_reason": "stop"}]}',
+            b"data: [DONE]",
+        ]),
+    ]
+    seen_systems = []
+    seen_chat_infos = []
+
+    def fake_post(*args, **kwargs):
+        payload = kwargs["json"]
+        seen_systems.append(payload["messages"][0]["content"])
+        seen_chat_infos.append(payload["chatInfo"])
+        return attempts.pop(0)
+
+    monkeypatch.setattr("provider.genai.requests.post", fake_post)
+    tm = SimpleNamespace(get_token=lambda: "tok", force_refresh=lambda: "tok2")
+    cfg = Config(token_manager=tm, port=31100, api_key=None, debug=False)
+    messages = inject_tool_prompt(
+        [{"role": "system", "content": OPENCODE_SYSTEM}, {"role": "user", "content": "inspect"}],
+        TOOLS,
+        protocol="action",
+        model="chatglm",
+    )
+    from provider.genai import split_history_messages
+    history = split_history_messages(messages)
+    events = list(iter_genai_stream(
+        "inspect", history, "chatglm", 500, cfg, tool_retries=1, protocol="action",
+    ))
+    assert len(seen_systems) == 2
+    assert seen_systems[0] == seen_systems[1]
+    assert "# Communication" in seen_systems[1]
+    assert "Output format retry" in seen_chat_infos[1]
+    assert any(e["type"] == "delta" and e.get("content") for e in events)
+
+
+def test_upstream_usage_merges_cached_tokens_across_frames(monkeypatch, caplog):
+    """中间帧不含 prompt_tokens_details 时，不应抹掉首帧的 cached_tokens。"""
+    from provider.genai import iter_genai_stream
+
+    monkeypatch.setattr("provider.genai.model_registry.get_root_ai_type", lambda _m, _t: "xinference")
+    monkeypatch.setattr("provider.genai.model_registry.get_model_info", lambda *a, **kw: None)
+
+    class FakeResp:
+        status_code = 200
+        text = ""
+        def iter_lines(self):
+            return iter([
+                json.dumps({
+                    "choices": [{"delta": {"role": "assistant", "content": ""}, "finish_reason": None}],
+                    "usage": {
+                        "prompt_tokens": 100, "completion_tokens": 0, "total_tokens": 100,
+                        "prompt_tokens_details": {"cached_tokens": 64, "created_cache_tokens": 36},
+                    },
+                }, ensure_ascii=False).encode(),
+                json.dumps({
+                    "choices": [{"delta": {"content": "OK"}, "finish_reason": None}],
+                    "usage": {"prompt_tokens": 100, "completion_tokens": 1, "total_tokens": 101},
+                }, ensure_ascii=False).encode(),
+                json.dumps({
+                    "choices": [{"delta": {}, "finish_reason": "stop"}],
+                    "usage": {"prompt_tokens": 100, "completion_tokens": 2, "total_tokens": 102},
+                }, ensure_ascii=False).encode(),
+                json.dumps({
+                    "choices": [],
+                    "usage": {
+                        "prompt_tokens": 100, "completion_tokens": 2, "total_tokens": 102,
+                        "prompt_tokens_details": {"cached_tokens": 64, "created_cache_tokens": 36},
+                    },
+                }, ensure_ascii=False).encode(),
+                b"data: [DONE]",
+            ])
+        def close(self):
+            pass
+
+    monkeypatch.setattr("provider.genai.requests.post", lambda *a, **kw: FakeResp())
+    tm = SimpleNamespace(get_token=lambda: "tok", force_refresh=lambda: "tok2")
+    cfg = Config(token_manager=tm, port=31100, api_key=None, debug=False)
+    import logging
+    with caplog.at_level(logging.INFO, logger="provider.genai"):
+        events = list(iter_genai_stream("hi", [], "qwen-instruct", 100, cfg))
+    assert events[-1]["type"] == "done"
+    assert events[-1]["finish_reason"] == "stop"
+    assert events[-1]["upstream_usage"]["prompt_tokens_details"]["cached_tokens"] == 64
+    assert any("cached_tokens=64" in rec.message for rec in caplog.records)
+
+
+def test_schema_type_preserves_short_enum_and_dynamic_action_examples():
+    from tools.prompts import _format_schema_type, inject_tool_prompt, sanitize_system_prompt_for_model
+
+    assert _format_schema_type({"type": "string", "enum": ["use_default", "require_escalated"]}) == (
+        '"use_default"|"require_escalated"'
+    )
+    assert _format_schema_type({"type": "string", "enum": [f"v{i}" for i in range(8)]}) == "string"
+
+    agy_sys = (
+        "<identity>\nYou are Antigravity, a powerful agentic AI assistant.\n</identity>\n"
+        "<guidelines>\nFollow user rules.\n</guidelines>\n"
+        "<subagents>\nSubagent docs\n</subagents>\n"
+        "<skills>\nSkill list\n</skills>\n"
+        "<slash_commands>\n/plan\n</slash_commands>\n"
+        "<messaging>\nMsg docs\n</messaging>\n"
+    )
+    sanitized = sanitize_system_prompt_for_model(agy_sys, "deepseek-pro")
+    assert sanitized.startswith("You are a helpful AI assistant.")
+    assert "Antigravity" not in sanitized
+    assert "<subagents>" not in sanitized
+    assert "<skills>" not in sanitized
+    assert "<slash_commands>" not in sanitized
+    assert "<messaging>" not in sanitized
+    assert "<guidelines>" in sanitized
+
+    agy_tools = [{
+        "type": "function",
+        "function": {
+            "name": "read_file",
+            "description": "Read file contents.",
+            "parameters": {"type": "object", "properties": {"Path": {"type": "string"}}, "required": ["Path"]},
+        },
+    }]
+    injected = inject_tool_prompt(
+        [{"role": "system", "content": agy_sys}, {"role": "user", "content": "hi"}],
+        agy_tools,
+        protocol="action",
+        model="qwen-instruct",
+    )
+    sys_out = injected[0]["content"]
+    assert "use ONLY exact names from this list" in sys_out
+    assert '"call":"read_file"' in sys_out
+    assert '"call":"read"' not in sys_out
+
+
+def test_strip_unparsed_action_fence_only_strips_outer_fence():
+    from tools.parsing import strip_unparsed_action_fence
+
+    raw = '```action\n{"call": "list_directory", "arguments": {"path": "/x"}}\n```\n'
+    cleaned = strip_unparsed_action_fence(raw)
+    assert "```action" not in cleaned
+    assert not cleaned.endswith("```")
+    assert '{"call": "list_directory", "arguments": {"path": "/x"}}' in cleaned

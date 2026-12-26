@@ -1,4 +1,4 @@
-> token计数暂未支持。缓存情况、reasoning effort由于genai端情况，预计无法支持。
+> **现状说明**：精确本地 Token 计数（匹配各模型真实 tokenizer）与基于前缀匹配 + 上游 TTFT 的模拟 Prefix Cache 呈现现已支持（`qwen-instruct` / Azure 继续优先透传上游真实 `cached_tokens`）。非 Azure/xinference 模型受上游平台限制，仍仅支持布尔 `thinking` 开关，不支持精确推理档位（Azure/GPT-6.x 支持透传 `reasoning_effort`）。
 
 # GenAI2OpenAI
 
@@ -52,27 +52,46 @@ git clone https://github.com/nemoiwkryang/techpie-bridge ~/techpie-bridge
 
 未设置 `TECHPIE_SCRIPTS_DIR` 时，默认查找 `~/.agents/skills/shanghaitech-updates/scripts`；若该路径下也不存在 `techpie_session.py`，登录会报错并给出上述指引（`start_techpie.sh` 启动时同样会打印警告）。不需要此模式时，将 `GENAI_TOKEN` 改为 JWT 或 `学号@密码` 即可。
 
-可选环境变量（工具调用协议与本机限流重试）：
+可选环境变量（工具调用桥接、流式思考、模拟缓存与重试控制，完整列表见 `.env.example`）：
 
 ```dotenv
-# auto: 下列模型走 ```action Markdown 围栏动作协议，其余模型沿用 <fn_call> XML 协议
+# 工具调用协议：auto 下 chatglm / deepseek-pro / qwen-instruct / kimi-k3 走 ```action 协议
 GENAI_TOOL_PROTOCOL=auto
-GENAI_ACTION_TOOL_MODELS=chatglm,deepseek-pro,qwen-instruct
-# 仍可显式指定 JSON 或 <invoke> 协议模型列表
+GENAI_ACTION_TOOL_MODELS=chatglm,deepseek-pro,qwen-instruct,kimi-k3
 GENAI_JSON_TOOL_MODELS=
 GENAI_INVOKE_TOOL_MODELS=
-# 上游把原生工具 token 吞掉导致空回复/只有前言时，带随机 id 重试的次数
-GENAI_EMPTY_TOOL_RETRIES=6
-# PAID/Azure 模型（如 GPT-6.2-Sol）单独收紧重试与总请求预算
+
+# 按模型启用的 action 桥接子特性（qwen-instruct 保持 L1 纯 JSON-in-action 无 few-shot，保护 99.9% Prefix Cache）
+GENAI_ACTION_HEREDOC_MODELS=deepseek-pro,chatglm,kimi-k3       # L3 @call/@arg/<<<RAW ... RAW>>> 免 JSON 转义载荷
+GENAI_ACTION_LANDING_PAD_MODELS=deepseek-pro,chatglm,kimi-k3   # L2 Action: <intent> 首行着陆垫
+GENAI_ACTION_FEW_SHOT_MODELS=deepseek-pro,chatglm,kimi-k3      # 静态 1-Pos/1-Neg 平衡 few-shot（Prefix Cache 友好）
+
+# 思考流式与自愈重试
+GENAI_STREAM_REASONING=1           # 越过 80 字符 1B 思考内打捞窗口后实时流式透传 reasoning_content（大幅降低 TTFT）
+GENAI_EMPTY_TOOL_RETRIES=6         # 空正文 / 退化早停 / 短前言重试上限
+GENAI_RETRY_DISABLE_THINKING=1     # reasoning-only 空正文第 1 次重试即降级 thinking=False（保 Prefix Cache）
+GENAI_RETRY_REWRITE_SYSTEM=late    # 第 4 次重试起才改写 system（保护前 3 次重试的 KV Prefix Cache）
+GENAI_MODEL_CONCURRENCY=3          # 单模型并发上游请求上限
+
+# 短前言两级裁判 & L4 畸形块二跳格式救援
+GENAI_PREAMBLE_JUDGE_MODE=llm      # llm (qwen-instruct 1-token + 纯 Python A2 降级) | local | regex | off
+GENAI_FORMAT_RESCUE_MODE=llm       # 仅在检测到残缺工具语法且本地解析失败时调用 qwen-instruct 挽救
+
+# 模拟 KV Prefix Cache（仅上游未返回 cached_tokens 时生效，实盘真值优先）
+GENAI_SIMULATED_CACHE=1
+GENAI_SIMULATED_CACHE_BLOCK_SIZE=64
+GENAI_SIMULATED_CACHE_TTL=600
+
+# PAID/Azure 模型（如 GPT-6.2-Sol）单独收紧重试与加法总请求预算
 GENAI_PAID_EMPTY_TOOL_RETRIES=1
 GENAI_PAID_RATE_LIMIT_RETRIES=1
-# free JSON/action 协议下精简 OpenCode 巨型 Code Mode 工具目录与技能全文，避免诱发原生工具格式
-GENAI_JSON_COMPACT_SYSTEM=1
-# 需要更强 system 净化的模型（中性 persona、去 Harness、去技能目录）；默认仅 deepseek-pro
-GENAI_SYSTEM_SANITIZE_MODELS=deepseek-pro
 ```
 
-`chatglm`、`qwen-instruct`、`deepseek-pro` 在重型 Agent 提示词下容易输出各自原生工具语法并被上游丢弃。现在默认对它们注入紧凑操作列表与 Markdown 围栏动作协议：响应中输出一个或多个 ```action 代码块，块内为 `{"call":"<operation-name>","arguments":{...}}`；同时在 system 之后插入一段简短的伪历史 few-shot 示例（`deepseek-pro` 例外：其实测 few-shot 反而降低成功率，且 system 需净化为中性 persona、移除 `# Harness`/Code Mode/技能目录，避免再次诱导原生工具调用）。响应解析同时兼容旧版纯 JSON 动作、`<invoke>`、`<fn_call>` 以及原有 Kimi/DSML 格式。空回复或仅“准备调用”短前言会自动带随机 id 重试：第 1 次重试起会把 system 收敛为中性引导 + 协议块（修复仅改 chatInfo 无效的问题），第 2 次重试起会明确要求使用 ```action 块且不要输出特殊标签。
+**Ultimate Combo (A1) 工具调用桥接要点**（详见 [docs/investigation/07-bridge-ttft-and-cache-optimization.md](docs/investigation/07-bridge-ttft-and-cache-optimization.md)）：
+- 四个免费主力模型（`deepseek-pro`、`chatglm`、`Kimi-k3`、`qwen-instruct`）全部纳入 `action` 协议，并采用 100% 肯定式 Anti-Pink-Elephant 提示词（不再拼写禁用标签字面值，消除反向诱导）。
+- 对三个思考模型（`deepseek-pro`、`chatglm`、`Kimi-k3`）启用 **`L2` `Action: <intent>` 着陆垫 + `L3` `@call`/`@arg`/`<<<RAW ... RAW>>>` 免 JSON 转义 Heredoc + 静态 1-Pos/1-Neg 平衡 Few-Shot**；`qwen-instruct` 保持 **`L1` 纯肯定式 JSON-in-action（无 few-shot）**以维持 **99%+ Prefix Cache** 命中率。
+- 解析层同时完整兼容 Heredoc、JSON-in-action、`<fn_call>`、`<invoke>`、Kimi 原生 `<|open|>call`、DSML 变体及受 `allowed_tool_names` 门控的 `<fn_<tool>>` 回退，并对大段代码/多闭合 `}`/GLM 尾部幻觉做容错；本地解析仍失败且命中残缺工具语法时由 **`L4` 2-Hop 格式救援**（`qwen-instruct`, 4s fail-open）挽救。
+- 全链路保证 Prefix Cache 稳定：工具按名确定性排序、`tool_choice` 与临时尾锚点只挂在当轮 `chatInfo`、中途 `role="system"` 统一幂等转为 `<system-update>`、历史 assistant 单条确定性去污。
 
 ### 3. 启动代理
 
@@ -162,13 +181,16 @@ wire_api = "responses"
 - **Claude Code 兼容** — 提供 Anthropic Messages API，支持 `tool_use/tool_result` 转换与扩展思考（thinking）块，可直接接入 Claude Code
 - **Codex CLI 兼容** — 提供 OpenAI Responses API，支持 `function_call`、`custom_tool_call`（如 apply_patch）与 reasoning summary 事件
 - **OpenAI 兼容** — 同时提供 OpenAI Chat Completion API，支持 Cursor、Continue 等客户端
-- **Tool Calling** — 通过 prompt 注入实现 function calling，兼容不原生支持 function calling 的模型
-- **思维链透传** — 上游 `reasoning_content` 在三个接口里分别以 `reasoning_content`、thinking 块、reasoning 事件输出
-- **自动登录与刷新** — 学号密码模式通过 CAS 自动登录，JWT 过期静默刷新
+- **Tool Calling（Ultimate Combo A1）** — 通过 Prefix-Cache 友好的 `Action:` 着陆垫 + 免转义 Heredoc / JSON 动作协议、两级短前言语义裁判（`B + A2`）与 `L4` 畸形块二跳救援实现高可靠 function calling
+- **实时思维链透传与低 TTFT** — 上游 `reasoning_content` 在越过 80 字符 `1B` 打捞窗口后即实时流式透传（不再整段缓冲），同时提供 `1B` 思考内工具打捞与 `retry=1` 自适应 `thinking=False` 脱困
+- **精确本地 Token 计数与模拟 Prefix Cache** — 内置匹配各模型的 tokenizer（带按消息摘要 LRU 缓存），并对上游未上报缓存的模型通过 64-token LCP 前缀匹配 + 真实上游 `upstream_ttft_ms` 判定 `hit / partial / miss`，规范输出到 Chat / Anthropic / Responses 三端 `usage`（上游已上报真实 `cached_tokens` 时优先原样透传）
+- **多模态图片规范化与分级缓存** — 自动清理 base64 空白/URL-safe 编码、校验真实魔数与 MIME，将上游拒收的 `WebP/BMP/TIFF/ICO` 确定性转码为 `PNG/JPEG`；2,048 条轻量直通表 + 512 条转码 LRU 消除多图会话抖动，历史坏图自动占位降级、当前轮坏图返回 HTTP `400`
+- **上游错误零静默重试直通透传** — 三条流式接口均在提交 HTTP `200` 前预拉首帧（`prime_sse_generator`），上游 `502/503/504/4xx` 或非 JSON worker 报错直接返回真实 HTTP 状态码、UTF-8 脱敏错误摘要与诊断响应头，交由下游代理决策重试
+- **自动登录与刷新** — 支持 `techpie` 无密码 CAS TGT 换票、静态 JWT 与学号密码自动登录续期
 - **动态模型列表** — 自动从 GenAI 平台拉取可用模型，`/v1/models` 额外返回图片、文档、搜索、思考开关的 `capabilities`
 - **图片与文档输入** — 三种 API 都支持 URL/base64 图片、内联或 URL 文档；保留历史图片，解析历史文档以延续上下文
 - **联网搜索** — 映射网页的 `netGo`，保留正文来源链接，并追加独立标注的补充检索结果
-- **思考开关** — 支持 `thinking` 布尔值及各客户端的推理参数映射，按上游实际返回透传思考内容
+- **思考开关** — 支持 `thinking` 布尔值及各客户端的推理参数映射（Azure 模型透传 `reasoning_effort`），按上游实际返回透传思考内容
 
 ## 图片、文档、联网搜索与深度思考
 
@@ -260,17 +282,18 @@ Pi 0.85.1 屏蔽用户插件后的真实验证见 [PI_REAL_WORLD_VALIDATION.md](
 - **无服务端会话状态**：Responses API 不支持 `previous_response_id`，也不做 response storage。客户端需要每轮发送完整历史（Codex 的 `disable_response_storage = true` 正好符合）。
 - **Responses API 是兼容子集**：实现了 Codex / OpenAI Agents SDK 实际使用的 message、function_call、custom_tool_call、reasoning 与文本 delta 事件；web_search 声明会启用 GenAI 网页搜索，但不伪造原生托管工具事件，mcp、image_generation 等托管工具事件未实现。`response.completed` 会回显请求的 `tools` / `tool_choice` / `store` 等字段，但超出上下文上限时发出的是 `response.incomplete`。
 - **Anthropic thinking 签名是占位值**：上游 GenAI 没有 Anthropic 意义上的签名，代理返回 `genai-compat-no-signature`。历史里的 thinking 块会被忽略，不会转发给上游。
-- **图片以内联方式发送**：base64 图片会以 data URL 随请求体一并发送，体积约为原图的 4/3，因此大图会拉长请求体；代理不再调用网页的图片服务，也就不依赖任何前端令牌。只验证过 PNG，其他格式由平台侧解析能力决定。
-- **只有独立 reasoning 字段会被结构化透传**：`reasoning` / `reasoning_content` 会映射到客户端思考字段。上游若把分析写成未标记正文，代理不会猜测其类别。Anthropic 输出路径会过滤正文 `<think>...</think>` 标签；不使用网页历史中的标签内容来伪造实时思考。
-- **思考内容由上游决定，且不保证返回**：deepseek-pro 在 Pi 这类大提示词下（约 2.2 万 token，含 24 个工具 schema）经常完全不发 `reasoning_content`；换成等长的中性提示词则稳定返回。这不是代理丢字段，代理也不会补造。重复同一问题还会命中平台缓存，直接返回旧答案且不带思考。
-- **重复相同问题会命中平台缓存**：同一 `model` 与相同问题重复请求时，平台会在几十毫秒内直接返回上次答案，且不带任何思考增量。想观察思考应以新提问验证；不能据此认为模型不再推理。
-- **部分模型关闭思考后仍把分析写进正文**：GLM 在 `thinking: false` 时，正文会以未标记的英文分析开头（例如 `The user wants me to…`）；同模型开启思考后思考字段与正文均正常。DeepSeek 关闭思考后正文保持干净。这是模型侧行为，代理不猜测哪些句子属于分析，也不事后改写成思考。
-- **工具调用仍由文本模拟**：function calling 依赖 prompt 注入 + 文本解析（`<tool_call>` 标记），模型不按格式输出时可能解析失败，此时工具标记会作为普通文本返回。支持图片输入不等于支持原生 function calling。
-- **`tool_choice` 指定单个函数会收窄允许集合**：Chat 的 `{"type":"function",...}`、Anthropic 的 `{"type":"tool"}` 会让代理只透传该工具的调用，其它工具调用被丢弃；但这只是代理层过滤 + prompt 约束，不是模型原生能力。
-- **输出长度由代理本地强制**：上游不执行 `maxToken`，代理按估算 token 在本地截断，命中上限时 Chat 的 `finish_reason` 与 Anthropic 的 `stop_reason` 会分别返回 `length` / `max_tokens`；未命中时正常返回 `stop` / `end_turn`。预算包含思维链 token，因此对推理模型给很小的 `max_tokens` 时可能只产出思维链、正文为空。
-- **usage 是本地估算**：`prompt_tokens` / `input_tokens` / `completion_tokens` 均由代理按文本估算，不是上游真实计费值。
-- **思考支持开关，不支持档位或精确预算**：客户端推理参数映射为上游 `thinking` 布尔值。模型标为不提供开关、额度不足或上游未返回思考字段时，代理不会补造思考内容。`/v1/models` 的 `capabilities` 来自平台配置，不代表已逐模型保证所有组合都可用。
-- **上游超时与错误传播**：上游单次请求超时为 300 秒；大 prompt（数十万 token）首 token 仍可能超时，此时流式接口返回标准 `error` 事件（HTTP 仍为 200），非流式接口返回 HTTP 502 与 `{"error": {...}}`。上游即使用 HTTP 200 + SSE 返回纯文本错误（如 worker 不可用时的 `No available workers (all circuits open or unhealthy)`），也会按同样方式上报，不再表现为空回复。
+- **图片以内联方式发送与自动规范化**：base64 图片会以 data URL 随请求体一并发送，体积约为原图的 4/3；代理通过 Pillow 校验并按真实格式修正 MIME，`PNG/JPEG/GIF` 零重编码直通，`WebP/BMP/TIFF/ICO` 确定性转码为 `PNG/JPEG` 并以分级 LRU 缓存（2,048 条轻量直通 + 512 条/128 MiB 转码结果），历史损坏图片降级为确定性文本占位、当前轮损坏图片返回 HTTP `400`。
+- **只有独立 reasoning 字段会被结构化透传**：`reasoning` / `reasoning_content` 会映射到客户端思考字段；Anthropic 输出路径会过滤正文 `<think>...</think>` 标签，不伪造思考内容。非 Azure/xinference 模型仅支持布尔 `thinking` 开关，不支持精确推理档位或 `budget_tokens`。
+- **工具调用由文本协议桥接模拟**：function calling 依赖 prompt 注入 + 多阶段文本解析（`action` Heredoc/JSON、`<fn_call>`、`<invoke>`、DSML 等）+ `L4` 畸形块救援；`tool_choice` 指定单个函数时会同步收窄输出层允许集合；若仍解析失败，退化为普通文本返回。
+- **输出长度由代理本地强制**：上游不执行 `maxToken`，代理按估算 token 在本地截断（含思维链 token），命中上限时 Chat / Anthropic 分别返回 `length` / `max_tokens`。
+- **Token 计数与模拟缓存口径**：`prompt_tokens` / `completion_tokens` 优先使用 `tokenizer_assets/` 下对应模型的本地 tokenizer 精确计算（含按消息摘要 LRU）；`cached_tokens` / `cache_read_input_tokens` 优先透传上游真值（如 `qwen-instruct`、Azure），上游未提供时由本地 64-token LCP 前缀匹配 + 真实上游 `upstream_ttft_ms` 判定 `hit / partial / miss`（不包含视觉 token 的精确上游计费量，可用 `GENAI_SIMULATED_CACHE=0` 关闭）。
+- **上游超时与错误传播**：上游单次请求超时为 300 秒。三条流式接口在返回 HTTP `200` 之前会预拉首帧：连接前或首帧即出现的 `4xx/5xx`/网络异常/非 JSON worker 报错（如 `No available workers`）会直接以真实 HTTP 状态码与结构化脱敏 JSON 返回，且代理不对 5xx 做静默重试；流开始后的中途错误通过标准 SSE `error` 事件透传。
+
+## 技术文档与调查报告
+
+- 调查报告总索引：[docs/investigation/INDEX.md](docs/investigation/INDEX.md)
+- 工具调用桥接演进（445 + 200 次实测）、TTFT 优化与模拟 Prefix Cache 设计：[docs/investigation/07-bridge-ttft-and-cache-optimization.md](docs/investigation/07-bridge-ttft-and-cache-optimization.md)
+- 完整变更日志：[CHANGELOG.md](CHANGELOG.md)
 - **兼容 GenAI 原生 DSML 标记**：部分模型会自行输出 `<｜DSML｜tool_call>`、`<｜DSML｜call>`、`<｜DSML｜_call>`、`<｜DSML｜ name="Tool">` 等 DSML 变体，代理会统一归一化为 `<tool_call>` 再解析；标签内的参数同时兼容 JSON 与 Python 字面量（单引号、`True`/`None`）。模型输出严重残缺时仍可能解析失败。
 
 ## 上下文探测工具
@@ -302,6 +325,24 @@ pixi run context-probe --all
 | `--token` | `techpie`、JWT 或 `学号@密码`（覆盖 `.env` 的 `GENAI_TOKEN`） | — |
 
 > 注意：`--find` 和较大的 `--tokens` 会向平台发送很大的请求体并消耗真实 token 额度；az 系列模型可能触发平台配额限制（报 `额度上限了`）。
+
+### 非 GPT 模型上下文实测（2026-12-19）
+
+经本地 31100 代理做分段大海捞针（每次随机生成三个暗号，埋在长历史约 10%、50%、90% 位置，问题不包含暗号，完整取回三个暗号才算成功），并逐模型多轮二分。以下边界半宽均小于 10K token，且最高成功档均完整召回三个暗号：
+
+| 模型 | 上游明确上下文上限 | 最高成功召回的实际输入 | 二分边界估算（输入 ≤ 输出预算） |
+|---|---:|---:|---:|
+| `chatglm` | 1,048,576 | 1,040,662 | ≈1,044,619 ±3,957 |
+| `deepseek-pro` | 1,048,576 | 1,040,618 | ≈1,044,597 ±3,979 |
+| `qwen-instruct` | 524,288 | 516,689 | ≈520,489 ±3,800 |
+| `Kimi-k3` | 185,978 | 176,374 | ≈181,176 ±4,802 |
+
+- `chatglm` 与 `deepseek-pro` 在约 1.04M input token 时仍完整召回全部暗号；`qwen-instruct` 在约 517K input token 时仍成功。
+- `Kimi-k3` 的平台 `maxToken` 元数据虽标为 1M，但上游实际报 `maximum allowed length (185978 tokens)`；300K 请求会被直接拒绝。
+- 这里的「上游明确上下文上限」是平台返回的硬限制，包含输出预算；上表「二分边界估算」是按实际输入 token 定位的可读区间。
+- 实测限制来自单条长消息的载荷校验，不是模型上下文上限：`size must be between 0 and 900000` 会在单条 user message 内容超过约 900K 字符时触发；同样的内容拆成多条历史消息后可通过。不要把旧的「四个模型统一 224K」结论当作上下文窗口。
+
+EasyCLIProxyAPI（8317 → 31100）的 `shanghaitech-genai` 模型条目已按上游明确上限配置 `max-context-length`：`genai-chatglm` / `genai-deepseek-pro` 为 1,048,576，`genai-qwen-instruct` 为 524,288，`genai-kimi-k3` 为 185,978。
 
 ## 速度基准工具
 

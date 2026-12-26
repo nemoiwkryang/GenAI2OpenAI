@@ -5,18 +5,29 @@ import uuid
 from typing import Any, Dict, Generator, List, Optional, Set, Tuple
 
 from provider.anthropic import parse_tool_arguments
+from provider.format_rescue import rescue_malformed_tool_calls
+from provider.token_count import count_messages_tokens, count_text_tokens
 from provider.genai import (
     _get_empty_tool_retries,
-    estimate_text_tokens,
     iter_genai_stream,
     split_history_messages,
 )
-from tools.parsing import extract_tool_calls, find_tool_call_open, tool_call_prefix_len
+from tools.parsing import (
+    extract_tool_calls,
+    find_tool_call_open,
+    strip_unparsed_action_fence,
+    tool_call_prefix_len,
+)
 from config import model_registry
 from tools.prompts import (
+    _format_action_call,
+    _format_heredoc_action_call,
     build_tool_retry_reminder,
+    coerce_mid_conversation_system_messages,
     flatten_message_content,
     inject_tool_prompt,
+    model_uses_action_heredoc,
+    model_uses_action_landing_pad,
     normalize_content,
     merge_content,
     select_tool_protocol,
@@ -113,13 +124,13 @@ def responses_tool_choice_to_chat(tool_choice: Any) -> Any:
 
 
 def _merge_adjacent_messages(messages: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
-    """合并连续的同角色消息，避免把同一轮拆成多条。"""
+    """合并连续的同角色消息（含 system，避免上游报 System message must be at the beginning）。"""
     merged: List[Dict[str, Any]] = []
     for message in messages:
         if (
             merged
             and merged[-1]["role"] == message["role"]
-            and message["role"] in ("assistant", "user")
+            and message["role"] in ("system", "assistant", "user")
         ):
             previous = merged[-1]["content"]
             current = message["content"]
@@ -129,7 +140,12 @@ def _merge_adjacent_messages(messages: List[Dict[str, Any]]) -> List[Dict[str, A
     return merged
 
 
-def responses_input_to_genai_messages(input_value: Any, instructions: Any = None) -> List[Dict[str, Any]]:
+def responses_input_to_genai_messages(
+    input_value: Any,
+    instructions: Any = None,
+    protocol: str = "xml",
+    model: Optional[str] = None,
+) -> List[Dict[str, Any]]:
     """把 Responses 的 input items 转换成 GenAI 的 messages。"""
     if isinstance(input_value, str):
         items: List[Any] = [{"type": "message", "role": "user", "content": input_value}]
@@ -138,6 +154,9 @@ def responses_input_to_genai_messages(input_value: Any, instructions: Any = None
     else:
         items = []
 
+    use_action = protocol == "action"
+    use_heredoc = use_action and model_uses_action_heredoc(model)
+    use_landing_pad = use_action and model_uses_action_landing_pad(model)
     messages: List[Dict[str, Any]] = []
     for item in items:
         if isinstance(item, str):
@@ -155,34 +174,45 @@ def responses_input_to_genai_messages(input_value: Any, instructions: Any = None
                 role = "user"
             messages.append({"role": role, "content": normalize_content(item.get("content"))})
         elif item_type == "function_call":
-            call_obj = {
-                "name": item.get("name", ""),
-                "arguments": parse_tool_arguments(item.get("arguments", {})),
-            }
-            messages.append({
-                "role": "assistant",
-                "content": f"<fn_call>\n{json.dumps(call_obj, ensure_ascii=False)}\n</fn_call>",
-            })
+            name = item.get("name", "")
+            args = parse_tool_arguments(item.get("arguments", {}))
+            if use_action:
+                block = (
+                    _format_heredoc_action_call(name, args)
+                    if use_heredoc
+                    else _format_action_call(name, args)
+                )
+                content = f"Action: Run {name}.\n{block}" if use_landing_pad else block
+            else:
+                content = f"<fn_call>\n{json.dumps({'name': name, 'arguments': args}, ensure_ascii=False)}\n</fn_call>"
+            messages.append({"role": "assistant", "content": content})
         elif item_type in ("custom_tool_call",):
-            call_obj = {
-                "name": item.get("name", ""),
-                "arguments": {"input": item.get("input", "")},
-            }
-            messages.append({
-                "role": "assistant",
-                "content": f"<fn_call>\n{json.dumps(call_obj, ensure_ascii=False)}\n</fn_call>",
-            })
+            name = item.get("name", "")
+            args = {"input": item.get("input", "")}
+            if use_action:
+                block = (
+                    _format_heredoc_action_call(name, args)
+                    if use_heredoc
+                    else _format_action_call(name, args)
+                )
+                content = f"Action: Run {name}.\n{block}" if use_landing_pad else block
+            else:
+                content = f"<fn_call>\n{json.dumps({'name': name, 'arguments': args}, ensure_ascii=False)}\n</fn_call>"
+            messages.append({"role": "assistant", "content": content})
         elif item_type in ("function_call_output", "custom_tool_call_output"):
             output_parts = normalize_content(item.get("output"))
             output = flatten_message_content(output_parts)
             attachments = [part for part in output_parts if part["type"] != "text"] if isinstance(output_parts, list) else []
             call_id = item.get("call_id", "")
-            text = (
-                "<fn_result>\n"
-                f"  <call_id>{call_id}</call_id>\n"
-                f"  <result>\n{output}\n  </result>\n"
-                "</fn_result>"
-            )
+            if use_action:
+                text = f"Step result for step_id={call_id}:\n{output}"
+            else:
+                text = (
+                    "<fn_result>\n"
+                    f"  <call_id>{call_id}</call_id>\n"
+                    f"  <result>\n{output}\n  </result>\n"
+                    "</fn_result>"
+                )
             messages.append({
                 "role": "user",
                 "content": merge_content(text, attachments) if attachments else text,
@@ -215,9 +245,9 @@ def _custom_tool_input(arguments: Any) -> str:
 
 
 def _split_chat_info(messages: List[Dict[str, Any]]) -> Tuple[str, List[Dict[str, Any]]]:
-    """取出最后一条 user 作为当前提问，其余作为历史。"""
+    """先统一转换中途 system 消息，再取出最后一条 user 作为当前提问，其余作为历史。"""
     chat_info = ""
-    history = list(messages)
+    history = coerce_mid_conversation_system_messages(messages)
     for index in range(len(history) - 1, -1, -1):
         if history[index].get("role") == "user":
             chat_info = flatten_message_content(history[index].get("content", ""))
@@ -298,8 +328,14 @@ def stream_genai_as_responses(
             max_output_tokens, response_meta,
         )
 
-    yield ev("response.created", {"response": base("in_progress", [])})
-    yield ev("response.in_progress", {"response": base("in_progress", [])})
+    started = False
+
+    def ensure_response_started():
+        nonlocal started
+        if not started:
+            started = True
+            yield ev("response.created", {"response": base("in_progress", [])})
+            yield ev("response.in_progress", {"response": base("in_progress", [])})
 
     output_items: List[Dict[str, Any]] = []
     next_output_index = 0
@@ -518,8 +554,16 @@ def stream_genai_as_responses(
     else:
         protocol = None
     tool_retries = _get_empty_tool_retries() if allowed_tool_names else 0
+    use_heredoc = protocol == "action" and model_uses_action_heredoc(model)
+    use_landing_pad = protocol == "action" and model_uses_action_landing_pad(model)
     tool_retry_reminder = (
-        build_tool_retry_reminder(protocol, attempt=1)
+        (lambda attempt, after_reasoning_empty=False: build_tool_retry_reminder(
+            protocol,
+            attempt=attempt,
+            after_reasoning_empty=after_reasoning_empty,
+            use_heredoc=use_heredoc,
+            use_landing_pad=use_landing_pad,
+        ))
         if allowed_tool_names else None
     )
     for event in iter_genai_stream(
@@ -530,22 +574,45 @@ def stream_genai_as_responses(
         protocol=protocol,
     ):
         if event["type"] == "error":
-            yield ev("error", {"code": None, "message": event["message"], "param": None})
+            err_payload: Dict[str, Any] = {
+                "code": event.get("code"),
+                "message": event["message"],
+                "param": None,
+            }
+            if event.get("error_type") is not None:
+                err_payload["error_type"] = event["error_type"]
+            if event.get("status_code") is not None:
+                err_payload["status_code"] = event["status_code"]
+            if event.get("upstream_status") is not None:
+                err_payload["upstream_status"] = event["upstream_status"]
+            if event.get("upstream_body") is not None:
+                err_payload["upstream_body"] = event["upstream_body"]
+            if event.get("upstream_request_id") is not None:
+                err_payload["upstream_request_id"] = event["upstream_request_id"]
+            if event.get("retry_after") is not None:
+                err_payload["retry_after"] = event["retry_after"]
+            yield ev("error", err_payload)
             return
+
+        yield from ensure_response_started()
 
         if event["type"] == "delta":
             reasoning = event.get("reasoning")
-            # reasoning 必须排在最前面，正文开始后无法再插入
-            if reasoning and not (message_item_id or message_closed or tool_detected):
-                if reasoning_item_id is None:
-                    yield from start_reasoning()
-                reasoning_parts.append(reasoning)
-                yield ev("response.reasoning_summary_text.delta", {
-                    "item_id": reasoning_item_id,
-                    "output_index": reasoning_index,
-                    "summary_index": 0,
-                    "delta": reasoning,
-                })
+            # reasoning 必须排在最前面，正文开始后无法再插入；
+            # 迟到的 reasoning 仍计入 reasoning_parts，保证 usage 统计不丢失。
+            if reasoning:
+                if not (message_item_id or message_closed or tool_detected):
+                    if reasoning_item_id is None:
+                        yield from start_reasoning()
+                    reasoning_parts.append(reasoning)
+                    yield ev("response.reasoning_summary_text.delta", {
+                        "item_id": reasoning_item_id,
+                        "output_index": reasoning_index,
+                        "summary_index": 0,
+                        "delta": reasoning,
+                    })
+                else:
+                    reasoning_parts.append(reasoning)
 
             content = event.get("content")
             if not content:
@@ -559,7 +626,7 @@ def stream_genai_as_responses(
                 continue
 
             buffer += content
-            tag_pos = find_tool_call_open(buffer)
+            tag_pos = find_tool_call_open(buffer, allowed_tool_names=allowed_tool_names)
             if tag_pos >= 0:
                 pre = buffer[:tag_pos]
                 if pre:
@@ -599,6 +666,16 @@ def stream_genai_as_responses(
             tool_calls, remaining = extract_tool_calls(
                 tool_buffer, allowed_tool_names=allowed_tool_names, tool_schemas=tool_schemas
             )
+            if not tool_calls and allowed_tool_names:
+                rescued = rescue_malformed_tool_calls(
+                    tool_buffer,
+                    allowed_tool_names,
+                    tool_schemas=tool_schemas,
+                    config=config,
+                )
+                if rescued:
+                    tool_calls = rescued
+                    remaining = None
             if tool_calls:
                 if remaining:
                     if message_item_id is None:
@@ -606,8 +683,13 @@ def stream_genai_as_responses(
                     message_parts.append(remaining)
                     yield from message_delta(remaining)
             else:
-                logger.warning("Tool tag detected but parsing failed; emitting as text")
+                logger.warning(
+                    "Tool tag detected but parsing failed; emitting as text (len=%d head=%r tail=%r)",
+                    len(tool_buffer), tool_buffer[:200], tool_buffer[-120:],
+                )
                 emit_target = remaining if remaining is not None else tool_buffer
+                cleaned_target = strip_unparsed_action_fence(emit_target)
+                emit_target = cleaned_target if cleaned_target is not None else emit_target
                 if emit_target:
                     if message_item_id is None:
                         yield from start_message()
@@ -628,18 +710,27 @@ def stream_genai_as_responses(
 
         output_text = "".join(message_parts)
         reasoning_text = "".join(reasoning_parts)
-        output_tokens = estimate_text_tokens(output_text) + estimate_text_tokens(reasoning_text)
-        input_tokens = estimate_text_tokens(chat_info) + sum(
-            estimate_text_tokens(flatten_message_content(message.get("content", ""))) for message in history_messages
-        )
+        output_tokens = count_text_tokens(output_text, model) + count_text_tokens(reasoning_text, model)
+        input_tokens = count_messages_tokens(messages, model)
+        cached_tokens = 0
+        cache_write_tokens = 0
+        ev_usage = event.get("upstream_usage")
+        if isinstance(ev_usage, dict):
+            if ev_usage.get("prompt_tokens") is not None:
+                input_tokens = ev_usage["prompt_tokens"]
+            pd = ev_usage.get("prompt_tokens_details")
+            if isinstance(pd, dict):
+                raw_cached = pd.get("cached_tokens") or 0
+                cached_tokens = max(0, min(int(raw_cached), input_tokens))
+                cache_write_tokens = pd.get("created_cache_tokens") or 0
 
         truncated = event.get("finish_reason") == "length"
         response_object = base("incomplete" if truncated else "completed", output_items)
         response_object["usage"] = {
             "input_tokens": input_tokens,
-            "input_tokens_details": {"cached_tokens": 0, "cache_write_tokens": 0},
+            "input_tokens_details": {"cached_tokens": cached_tokens, "cache_write_tokens": cache_write_tokens},
             "output_tokens": output_tokens,
-            "output_tokens_details": {"reasoning_tokens": estimate_text_tokens(reasoning_text)},
+            "output_tokens_details": {"reasoning_tokens": count_text_tokens(reasoning_text, model)},
             "total_tokens": input_tokens + output_tokens,
         }
         if truncated:

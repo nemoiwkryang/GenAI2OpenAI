@@ -11,6 +11,7 @@ from errors import openai_error
 
 def create_app(config: Config) -> Flask:
     app = Flask(__name__)
+    app.json.ensure_ascii = False
     app.config["APP_CONFIG"] = config
 
     CORS(app)

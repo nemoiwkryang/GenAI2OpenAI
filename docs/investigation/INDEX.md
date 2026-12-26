@@ -88,6 +88,18 @@
 
 ---
 
+## 07 — 工具调用桥接演进、TTFT 诊断优化与模拟 Prefix Cache 设计
+
+- **目的**：系统总结 2026-12-19 至 2026-12-26 期间围绕工具调用桥接（445 + 200 次实测）、多模态图片规范化与分级缓存、上游错误零静默重试直通透传、实时流式思考 TTFT 优化（6,910 条真实流量诊断）以及基于本地前缀 Token 计数 + 上游 TTFT 的模拟 Prefix Cache 呈现。
+- **核心结论**：
+  1. **Ultimate Combo (A1)**：`deepseek-pro` / `chatglm` / `Kimi-k3` 采用 `Action:` 首行着陆垫（`L2`）+ 免 JSON 转义 Heredoc（`L3`）+ 静态 1-Pos/1-Neg 平衡 few-shot，`qwen-instruct` 保持 `L1` 无 few-shot（99%+ Prefix Cache）；`tool_retries=0` 下思考模型组合通过率达 **96.7%**，配合 `L4` 畸形块二跳救援与中途 `system` 缓存修复，4 款模型错误率全面压低至 `0.65%–5.13%`。
+  2. **实时流式 `reasoning_content` 透传**：仅对前 80 字符保留 `1B` 思考内工具打捞窗口，越过即实时流式输出；实盘 `deepseek-pro` TTFT 中位数从 **`27.4s` 降至 `2.76s`**（p90 `132.8s → 8.68s`），300s `499` 超时归零。
+  3. **多模态分级 LRU 缓存**：Pillow 确定性转码 `WebP/BMP/TIFF/ICO → PNG/JPEG`，拆分为 2,048 条轻量直通表 + 512 条/128 MiB 转码表，340 张图次轮预处理由 `1–2.2s` 降至 **`7.7 ms`**。
+  4. **精确本地 Token 计数 & 模拟 Prefix Cache**：`provider/token_count.py` 接入各模型真实 tokenizer（带 8,192 条按消息摘要 LRU，1,500+ 条消息次轮仅 `16.5 ms`）；`provider/prefix_cache.py` 结合 64-token LCP 与真实上游 `upstream_ttft_ms` 判定 `hit / partial / miss`（上游已上报 `cached_tokens` 时原样透传），覆盖 Chat / Anthropic / Responses 三端。
+- **文件**：[07-bridge-ttft-and-cache-optimization.md](07-bridge-ttft-and-cache-optimization.md)
+
+---
+
 ## 相关文档
 
 - 仓库改动说明：[CHANGES.md](CHANGES.md)

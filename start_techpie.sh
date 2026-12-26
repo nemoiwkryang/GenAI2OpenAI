@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-REPO_DIR="/home/nemoiwkryang/.gemini/antigravity/scratch/shanghaitech-genai2api"
+REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PORT="${PORT:-31100}"
 LOG_FILE="${LOG_FILE:-$REPO_DIR/genai2api.log}"
 
 export GENAI_TOKEN="${GENAI_TOKEN:-techpie}"
-export GENAI_MODEL_CONCURRENCY="${GENAI_MODEL_CONCURRENCY:-1}"
+export GENAI_MODEL_CONCURRENCY="${GENAI_MODEL_CONCURRENCY:-3}"
 export GENAI_RATE_LIMIT_RETRIES="${GENAI_RATE_LIMIT_RETRIES:-2}"
 export GENAI_EMPTY_TOOL_RETRIES="${GENAI_EMPTY_TOOL_RETRIES:-6}"
 
@@ -58,7 +58,7 @@ case "${1:-}" in
       echo "Already running (PID $pid, port $PORT)"
       exit 0
     fi
-    setsid -f "$REPO_DIR/.venv/bin/python" -u "$REPO_DIR/main.py" --port "$PORT" >"$LOG_FILE" 2>&1 </dev/null
+    setsid -f "$REPO_DIR/.venv/bin/python" -u "$REPO_DIR/main.py" --port "$PORT" >>"$LOG_FILE" 2>&1 </dev/null
     sleep 1
     pid="$(existing_pid)"
     echo "Started shanghaitech-genai2api in background (PID ${pid:-unknown}, port $PORT, log: $LOG_FILE)"

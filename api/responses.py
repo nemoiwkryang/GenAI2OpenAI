@@ -1,3 +1,4 @@
+import contextlib
 import json
 import logging
 import time
@@ -14,23 +15,55 @@ from provider.responses import (
 from tools.prompts import inject_tool_prompt, select_tool_protocol
 from provider.features import prepare_request
 from config import model_registry
-from errors import UpstreamError
+from errors import (
+    UpstreamError,
+    apply_error_headers,
+    chain_first_chunk,
+    infer_http_status,
+    parse_named_sse_chunk,
+    prime_sse_generator,
+)
 
 logger = logging.getLogger(__name__)
 
 responses_bp = Blueprint('responses', __name__)
 
 
-def responses_error(message: str, error_type: str = "invalid_request_error", code: str | None = None, status: int = 400) -> tuple:
+def responses_error(
+    message: str,
+    error_type: str = "invalid_request_error",
+    code: str | None = None,
+    status: int = 400,
+    *,
+    upstream_status: int | None = None,
+    upstream_body: str | None = None,
+    upstream_request_id: str | None = None,
+    retry_after: str | None = None,
+) -> tuple:
     """Return an OpenAI Responses API style error response."""
-    return jsonify({
-        "error": {
-            "code": code,
-            "message": message,
-            "param": None,
-            "type": error_type,
-        }
-    }), status
+    error_obj: dict = {
+        "code": code,
+        "message": message,
+        "param": None,
+        "type": error_type,
+    }
+    if upstream_status is not None:
+        error_obj["upstream_status"] = upstream_status
+    if upstream_body is not None:
+        error_obj["upstream_body"] = upstream_body
+    if upstream_request_id is not None:
+        error_obj["upstream_request_id"] = upstream_request_id
+    if retry_after is not None:
+        error_obj["retry_after"] = retry_after
+    resp = jsonify({"error": error_obj})
+    apply_error_headers(
+        resp,
+        upstream_status=upstream_status,
+        code=code,
+        upstream_request_id=upstream_request_id,
+        retry_after=retry_after,
+    )
+    return resp, status
 
 
 def _build_request(body):
@@ -41,14 +74,19 @@ def _build_request(body):
 
     chat_tools, custom_tool_names = responses_tools_to_chat_tools(body.get("tools"))
     tool_choice = responses_tool_choice_to_chat(body.get("tool_choice"))
-    messages = responses_input_to_genai_messages(body.get("input"), body.get("instructions"))
-
+    protocol = "xml"
     if chat_tools and tool_choice != "none":
         model_info = model_registry.get_model_info(model)
         root_ai_type = model_info.root_ai_type if model_info else None
+        protocol = select_tool_protocol(model, root_ai_type=root_ai_type, model_info=model_info)
+    messages = responses_input_to_genai_messages(
+        body.get("input"), body.get("instructions"), protocol=protocol, model=model
+    )
+
+    if chat_tools and tool_choice != "none":
         messages = inject_tool_prompt(
             messages, chat_tools, tool_choice,
-            protocol=select_tool_protocol(model, root_ai_type=root_ai_type, model_info=model_info),
+            protocol=protocol,
             model=model,
         )
 
@@ -134,8 +172,32 @@ def responses():
 
         if stream:
             gen = stream_genai_as_responses(messages, model, max_tokens, config, **generator_args)
+            first_chunk, remaining_gen = prime_sse_generator(gen)
+            if first_chunk is not None:
+                event_name, event_data = parse_named_sse_chunk(first_chunk)
+                if event_name == "error" and isinstance(event_data, dict):
+                    if remaining_gen is not None and hasattr(remaining_gen, "close"):
+                        remaining_gen.close()
+                    error_type = event_data.get("error_type") or "upstream_error"
+                    status = infer_http_status(
+                        error_type,
+                        code=event_data.get("code"),
+                        upstream_status=event_data.get("upstream_status"),
+                        status_code=event_data.get("status_code"),
+                    )
+                    logger.warning("[%s] pre-stream upstream error (status=%d): %s", request_id, status, event_data.get("message"))
+                    return responses_error(
+                        event_data.get("message", "Upstream error"),
+                        error_type=error_type,
+                        code=event_data.get("code"),
+                        status=status,
+                        upstream_status=event_data.get("upstream_status"),
+                        upstream_body=event_data.get("upstream_body"),
+                        upstream_request_id=event_data.get("upstream_request_id"),
+                        retry_after=event_data.get("retry_after"),
+                    )
             return Response(
-                stream_with_context(gen),
+                stream_with_context(chain_first_chunk(first_chunk, remaining_gen)),
                 mimetype='text/event-stream',
                 headers={
                     'Cache-Control': 'no-cache',
@@ -147,28 +209,32 @@ def responses():
 
         # 非流式：收集到 response.completed 后一次性返回
         response_object = None
-        for chunk in stream_genai_as_responses(messages, model, max_tokens, config, **generator_args):
-            event_name = None
-            event_data = None
-            for line in chunk.strip().splitlines():
-                if line.startswith("event: "):
-                    event_name = line[7:]
-                elif line.startswith("data: "):
-                    try:
-                        event_data = json.loads(line[6:])
-                    except json.JSONDecodeError:
-                        event_data = None
-
-            if not event_data:
-                continue
-            if event_name == "error":
-                return responses_error(
-                    event_data.get("message", "Upstream error"),
-                    error_type="api_error",
-                    status=502,
-                )
-            if event_name in ("response.completed", "response.incomplete"):
-                response_object = event_data.get("response")
+        stream_gen = stream_genai_as_responses(messages, model, max_tokens, config, **generator_args)
+        with contextlib.closing(stream_gen):
+            for chunk in stream_gen:
+                event_name, event_data = parse_named_sse_chunk(chunk)
+                if not event_data:
+                    continue
+                if event_name == "error":
+                    error_type = event_data.get("error_type") or "upstream_error"
+                    status = infer_http_status(
+                        error_type,
+                        code=event_data.get("code"),
+                        upstream_status=event_data.get("upstream_status"),
+                        status_code=event_data.get("status_code"),
+                    )
+                    return responses_error(
+                        event_data.get("message", "Upstream error"),
+                        error_type=error_type,
+                        code=event_data.get("code"),
+                        status=status,
+                        upstream_status=event_data.get("upstream_status"),
+                        upstream_body=event_data.get("upstream_body"),
+                        upstream_request_id=event_data.get("upstream_request_id"),
+                        retry_after=event_data.get("retry_after"),
+                    )
+                if event_name in ("response.completed", "response.incomplete"):
+                    response_object = event_data.get("response")
 
         if response_object is None:
             return responses_error("Upstream returned no response", error_type="api_error", status=502)
@@ -177,7 +243,17 @@ def responses():
     except ValueError as e:
         return responses_error(str(e), status=400)
     except UpstreamError as e:
-        return responses_error(str(e), error_type="api_error", status=502)
+        logger.warning("[%s] upstream error (status=%d): %s", request_id, e.status_code, e)
+        return responses_error(
+            str(e),
+            error_type=e.error_type,
+            code=e.code,
+            status=e.status_code,
+            upstream_status=e.upstream_status,
+            upstream_body=e.upstream_body,
+            upstream_request_id=e.upstream_request_id,
+            retry_after=e.retry_after,
+        )
     except Exception as e:
         logger.exception("[%s] Unhandled error", request_id)
         return responses_error(str(e), error_type="api_error", status=500)

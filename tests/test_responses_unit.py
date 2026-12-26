@@ -292,3 +292,58 @@ def test_responses_completed_echoes_request_fields(monkeypatch):
     assert completed["tool_choice"] == "required"
     assert completed["store"] is True
     assert completed["parallel_tool_calls"] is False
+
+
+def test_responses_merges_instructions_and_developer_and_formats_action_history():
+    msgs = responses_input_to_genai_messages(
+        [
+            {"type": "message", "role": "developer", "content": [{"type": "input_text", "text": "dev rule"}]},
+            {"type": "message", "role": "user", "content": "list dir"},
+            {"type": "function_call", "name": "exec_command", "arguments": '{"cmd":"ls"}', "call_id": "c1"},
+            {"type": "function_call_output", "call_id": "c1", "output": "a.txt"},
+        ],
+        instructions="base inst",
+        protocol="action",
+    )
+    assert [m["role"] for m in msgs] == ["system", "user", "assistant", "user"]
+    assert "base inst" in msgs[0]["content"] and "dev rule" in msgs[0]["content"]
+    assert "```action" in msgs[2]["content"]
+    assert '"call":"exec_command"' in msgs[2]["content"]
+    assert msgs[3]["content"].startswith("Step result for step_id=c1:")
+
+
+def test_split_history_messages_merges_leading_and_converts_mid_system():
+    from provider.genai import split_history_messages
+
+    history = split_history_messages([
+        {"role": "system", "content": "sys1"},
+        {"role": "system", "content": "sys2"},
+        {"role": "user", "content": "u1"},
+        {"role": "system", "content": "mid"},
+        {"role": "user", "content": "u2"},
+    ])
+    assert [m["role"] for m in history] == ["system", "user", "user"]
+    assert "sys1" in history[0]["content"] and "sys2" in history[0]["content"]
+    assert history[2]["content"] == "<system-update>\nmid\n</system-update>"
+
+
+def test_features_disables_auto_netgo_on_responses_with_local_tools():
+    from provider.features import request_options
+
+    body_mixed = {
+        "model": "qwen-instruct",
+        "tools": [
+            {"type": "function", "name": "exec_command"},
+            {"type": "web_search", "external_web_access": True},
+        ],
+    }
+    assert request_options(body_mixed, "responses", model_info=None)["netGo"] is False
+
+    body_explicit = {**body_mixed, "web_search": True}
+    assert request_options(body_explicit, "responses", model_info=None)["netGo"] is True
+
+    body_search_only = {
+        "model": "qwen-instruct",
+        "tools": [{"type": "web_search", "external_web_access": True}],
+    }
+    assert request_options(body_search_only, "responses", model_info=None)["netGo"] is True

@@ -17,7 +17,6 @@ KIMI_TOOLS_OPEN_PREFIX = "<|open|>tools"
 KIMI_CALL_OPEN_PREFIX = "<|open|>call"
 ACTION_FENCE_MARKER = "```action"
 TOOL_CALL_OPEN_MARKERS = (
-    ACTION_FENCE_MARKER,
     "<fn_call",
     "<tool_call",
     "<invoke",
@@ -26,12 +25,47 @@ TOOL_CALL_OPEN_MARKERS = (
     DSML_OPEN_PREFIX_FULLWIDTH,
     DSML_OPEN_PREFIX_ASCII,
 )
-JSON_ACTION_OPEN_RE = re.compile(r'\{\s*"call"\s*:\s*"', re.IGNORECASE)
-ACTION_FENCE_OPEN_RE = re.compile(r'```action[ \t]*\r?\n?', re.IGNORECASE)
-ACTION_FENCE_BLOCK_RE = re.compile(r'```action[ \t]*\r?\n?(.*?)```', re.DOTALL | re.IGNORECASE)
-ACTION_FENCE_UNCLOSED_RE = re.compile(r'```action[ \t]*\r?\n?(.*)$', re.DOTALL | re.IGNORECASE)
+JSON_ACTION_OPEN_RE = re.compile(r'\{\s*"call"\s*:\s*"([A-Za-z_][A-Za-z0-9_.-]*)"', re.IGNORECASE)
+# 兼容 deepseek-pro 实盘畸形：```action\n```call":"Read","arguments":{...}}（开头的 { 误写成 ```）
+DOUBLE_FENCE_CALL_OPEN_RE = re.compile(
+    r'`{3,}\s*"?call"?\s*:\s*"([A-Za-z_][A-Za-z0-9_.-]*)"',
+    re.IGNORECASE,
+)
+# 允许行首 3+ 反引号 ```action / ````action，也允许紧跟 </pre> 或中文/英文句末标点后的 ```action\n
+# （实盘常见：`<pre>\n</pre>```action\n`、`主贴图）。```action\n`、`chatglm` 的 ````action / ``````action）；
+# 仍要求其后紧接换行或字符串末尾，避免正文解释 "emit a ```action block" 误触发。
+ACTION_FENCE_OPEN_RE = re.compile(
+    r'(?:(?m:^[ \t]*)|(?<=</pre>)[ \t]*|(?<=[。！？；：.!?;:”）\)\]])[ \t]*)`{3,}action[ \t]*(?:\r?\n|$)',
+    re.IGNORECASE,
+)
+ACTION_FENCE_CLOSE_LINE_RE = re.compile(r'(?m)^[ \t]*`{3,}[ \t]*(?:\r?\n|$)')
+ACTION_BASH_FENCE_RE = re.compile(
+    r'^\s*```(?:bash|sh|shell)\s*\r?\n(.*?)(?:\r?\n[ \t]*```[ \t]*)?$',
+    re.DOTALL | re.IGNORECASE,
+)
+ACTION_FENCE_BLOCK_RE = re.compile(
+    r'(?m)^[ \t]*```action[ \t]*\r?\n?(.*?)(?:^[ \t]*```[ \t]*$)',
+    re.DOTALL | re.IGNORECASE,
+)
+ACTION_FENCE_UNCLOSED_RE = re.compile(r'(?m)^[ \t]*```action[ \t]*\r?\n?(.*)$', re.DOTALL | re.IGNORECASE)
 FN_OPEN_TAG_RE = re.compile(r"<\s*fn_call\b([^>]*)>", re.IGNORECASE)
 FN_CLOSE_TAG_RE = re.compile(r"</\s*fn_call\s*>", re.IGNORECASE)
+FN_NAMED_OPEN_RE = re.compile(r"<\s*fn_([A-Za-z_][A-Za-z0-9_.-]*)\s*>", re.IGNORECASE)
+FN_NAMED_BLOCK_RE = re.compile(
+    r"<\s*fn_([A-Za-z_][A-Za-z0-9_.-]*)\s*>(.*?)</\s*fn_\1\s*>",
+    re.DOTALL | re.IGNORECASE,
+)
+GLM_EOS_HALLUCINATION_RE = re.compile(
+    r"<\(\s*system appeared to have ended early[^)]*\)[^>]*>",
+    re.IGNORECASE,
+)
+HEREDOC_CALL_LINE_RE = re.compile(r"^[ \t]*@call[ \t]+([A-Za-z_][A-Za-z0-9_.:-]*)[ \t]*$")
+HEREDOC_ARG_LINE_RE = re.compile(r"^[ \t]*@arg[ \t]+([A-Za-z_][A-Za-z0-9_.-]*)[ \t]*:(.*)$")
+HEREDOC_RAW_OPEN_LINE_RE = re.compile(
+    r"^[ \t]*(?:<<<RAW|@arg[ \t]+[A-Za-z_][A-Za-z0-9_.-]*[ \t]*:[ \t]*<<<RAW)[ \t]*\r?\n?$"
+)
+HEREDOC_RAW_CLOSE_LINE_RE = re.compile(r"^[ \t]*RAW>>>[ \t]*\r?\n?$")
+ACTION_FENCE_CLOSE_SINGLE_LINE_RE = re.compile(r"^[ \t]*`{3,}[ \t]*\r?\n?$")
 KIMI_CALL_BLOCK_RE = re.compile(
     r'<\|open\|>call\s+tool="([^"]+)"[^<]*<\|sep\|>(.*?)<\|close\|>call<\|sep\|>',
     re.DOTALL,
@@ -56,12 +90,32 @@ DSML_ATTR_OPEN_TAG_RE = re.compile(
 )
 # 带属性的 DSML 标签（如 <｜DSML｜invoke name="x">），仅用于删除非 call 标签。
 DSML_ANY_TAG_RE = re.compile(r"</?\s*[|｜]\s*DSML\s*[|｜]\s*[^>]*>", re.IGNORECASE)
+DSML_INVOKE_OPEN_RE = re.compile(
+    r"<\s*[|｜]\s*DSML\s*[|｜]\s*invoke(\b[^>]*)>",
+    re.IGNORECASE,
+)
+DSML_INVOKE_CLOSE_RE = re.compile(
+    r"</\s*[|｜]\s*DSML\s*[|｜]\s*invoke\s*>",
+    re.IGNORECASE,
+)
+DSML_PARAM_OPEN_RE = re.compile(
+    r"<\s*[|｜]\s*DSML\s*[|｜]\s*parameter(\b[^>]*)>",
+    re.IGNORECASE,
+)
+DSML_PARAM_CLOSE_RE = re.compile(
+    r"</\s*[|｜]\s*DSML\s*[|｜]\s*parameter\s*>",
+    re.IGNORECASE,
+)
+DSML_CONTAINER_TAG_RE = re.compile(
+    r"</?\s*[|｜]\s*DSML\s*[|｜]\s*(?:tool_calls|function_calls)\s*>",
+    re.IGNORECASE,
+)
 INVOKE_BLOCK_RE = re.compile(
-    r'<invoke\s+name\s*=\s*["\']([^"\']+)["\']\s*>(.*?)</invoke>',
+    r'<invoke\s+name\s*=\s*["\']([^"\']+)["\'][^>]*>(.*?)</invoke>',
     re.DOTALL | re.IGNORECASE,
 )
 INVOKE_PARAM_RE = re.compile(
-    r'<parameter\s+name\s*=\s*["\']([^"\']+)["\']\s*>(.*?)</parameter>',
+    r'<parameter\s+name\s*=\s*["\']([^"\']+)["\'][^>]*>(.*?)</parameter>',
     re.DOTALL | re.IGNORECASE,
 )
 
@@ -100,6 +154,11 @@ def normalize_tool_call_tags(text):
             return "</tool_call>"
         return match.group(0)
 
+    normalized = DSML_CONTAINER_TAG_RE.sub("", normalized)
+    normalized = DSML_INVOKE_OPEN_RE.sub(r"<invoke\1>", normalized)
+    normalized = DSML_INVOKE_CLOSE_RE.sub("</invoke>", normalized)
+    normalized = DSML_PARAM_OPEN_RE.sub(r"<parameter\1>", normalized)
+    normalized = DSML_PARAM_CLOSE_RE.sub("</parameter>", normalized)
     normalized = DSML_OPEN_TAG_RE.sub(replace_open, normalized)
     normalized = DSML_CLOSE_TAG_RE.sub(replace_close, normalized)
     # 工具名在属性里的变体：归一化成 <tool_call name="...">，复用属性解析路径。
@@ -116,8 +175,12 @@ def strip_dsml_tags(text):
     return DSML_ANY_TAG_RE.sub("", text)
 
 
-def find_tool_call_open(text):
-    """返回最早的完整工具调用起始下标（原生标签、DSML 或 JSON {"call": 形式）。"""
+def find_tool_call_open(text, allowed_tool_names=None):
+    """返回最早的完整工具调用起始下标（原生标签、DSML 或 JSON {"call": 形式）。
+
+    传入 ``allowed_tool_names`` 时，裸 JSON ``{"call": "<name>"`` 只有在
+    ``<name>`` 属于允许列表时才视为工具调用，避免正文中引用示例 JSON 触发 16KB 误缓冲。
+    """
     best = -1
     for marker in TOOL_CALL_OPEN_MARKERS:
         position = text.find(marker)
@@ -126,9 +189,24 @@ def find_tool_call_open(text):
     fence_match = ACTION_FENCE_OPEN_RE.search(text)
     if fence_match and (best < 0 or fence_match.start() < best):
         best = fence_match.start()
-    match = JSON_ACTION_OPEN_RE.search(text)
-    if match and (best < 0 or match.start() < best):
-        best = match.start()
+    for pattern in (JSON_ACTION_OPEN_RE, DOUBLE_FENCE_CALL_OPEN_RE):
+        for match in pattern.finditer(text):
+            if best >= 0 and match.start() >= best:
+                break
+            if allowed_tool_names:
+                candidate = match.group(1)
+                if candidate not in allowed_tool_names:
+                    continue
+            best = match.start()
+            break
+    if allowed_tool_names:
+        for match in FN_NAMED_OPEN_RE.finditer(text):
+            if best >= 0 and match.start() >= best:
+                break
+            candidate = match.group(1)
+            if candidate.lower() != "call" and candidate in allowed_tool_names:
+                best = match.start()
+                break
     return best
 
 
@@ -182,22 +260,33 @@ def _json_action_prefix_len(text):
 
 
 def _action_fence_prefix_len(text):
-    """大小写不敏感地识别末尾是否可能是 ```action 的前缀。"""
+    """大小写不敏感地识别末尾是否可能是 ```action / ````action / ``````action 的前缀。"""
     if not text:
         return 0
-    lowered = text.lower()
-    marker = ACTION_FENCE_MARKER
-    max_len = min(len(marker) - 1, len(text))
-    for length in range(max_len, 0, -1):
-        if lowered[-length:] == marker[:length]:
-            return length
+    m = re.search(r'(`{1,8})([a-z]{0,6})$', text, re.IGNORECASE)
+    if not m:
+        return 0
+    ticks, word = m.group(1), m.group(2).lower()
+    if not word:
+        return len(ticks)
+    if len(ticks) >= 3 and "action".startswith(word) and word != "action":
+        return len(ticks) + len(word)
     return 0
+
+
+def _fn_named_prefix_len(text):
+    """识别末尾是否可能是跨块切分的 <fn_<tool_name> 标签前缀（尚未出现 >）。"""
+    if not text:
+        return 0
+    m = re.search(r"<\s*fn_[A-Za-z0-9_.-]{0,60}$", text, re.IGNORECASE)
+    return len(m.group(0)) if m else 0
 
 
 def tool_call_prefix_len(text):
     """返回末尾属于某个工具标记前缀的长度，供流式解析回退（hold back）使用。"""
     longest = _json_action_prefix_len(text)
     longest = max(longest, _action_fence_prefix_len(text))
+    longest = max(longest, _fn_named_prefix_len(text))
     for marker in TOOL_CALL_OPEN_MARKERS:
         length = _tag_prefix_len(text, marker)
         if length > longest:
@@ -245,8 +334,131 @@ TOOL_ARG_KEYS_BY_TOOL = {
 }
 
 
+THINK_OPEN_PREFIX = "<think"
+THINK_CLOSE_TAG = "</think>"
+
+
+THINK_TAG_NAMES = ("think", "thought", "thinking", "reasoning")
+_THINK_TAG_GROUP = "|".join(THINK_TAG_NAMES)
+_THINK_BLOCK_RE = re.compile(
+    rf'<({_THINK_TAG_GROUP})\b[^>]*>.*?</\1\s*>',
+    re.IGNORECASE | re.DOTALL,
+)
+_THINK_UNCLOSED_RE = re.compile(
+    rf'<({_THINK_TAG_GROUP})\b[^>]*>.*$',
+    re.IGNORECASE | re.DOTALL,
+)
+_THINK_STRAY_CLOSE_RE = re.compile(
+    rf'</(?:{_THINK_TAG_GROUP})\s*>',
+    re.IGNORECASE,
+)
+_THINK_ANY_OPEN_RE = re.compile(
+    rf'<({_THINK_TAG_GROUP})(?=[\s>/]|$)',
+    re.IGNORECASE,
+)
+
+
 def strip_think_blocks(content):
-    return re.sub(r'<think>.*?</think>', '', content, flags=re.DOTALL).strip()
+    cleaned = _THINK_BLOCK_RE.sub('', content)
+    cleaned = _THINK_UNCLOSED_RE.sub('', cleaned)
+    cleaned = _THINK_STRAY_CLOSE_RE.sub('', cleaned)
+    return cleaned.strip()
+
+
+def _max_think_prefix_len(text):
+    lower = text.lower()
+    best = 0
+    for name in THINK_TAG_NAMES:
+        best = max(best, _tag_prefix_len(lower, f"<{name}"))
+        best = max(best, _tag_prefix_len(lower, f"</{name}>"))
+    return best
+
+
+class ThinkStreamSplitter:
+    """Split streaming content into (visible_content, reasoning_text) across chunk boundaries.
+
+    Handles ``<think>``, ``<thought>``, ``<thinking>``, and ``<reasoning>``
+    (case-insensitive, optional attributes, split chunks, and unclosed tags).
+    """
+
+    def __init__(self):
+        self.in_thinking = False
+        self.active_tag = None
+        self.pending = ""
+
+    def feed(self, text):
+        if not text:
+            return "", ""
+        if self.pending:
+            text = self.pending + text
+            self.pending = ""
+
+        content_out = []
+        reasoning_out = []
+        pos = 0
+        lower = text.lower()
+        size = len(text)
+
+        while pos < size:
+            if self.in_thinking:
+                close_tag = f"</{self.active_tag}>"
+                close_idx = lower.find(close_tag, pos)
+                if close_idx < 0:
+                    partial_close = _tag_prefix_len(lower[pos:], close_tag)
+                    if partial_close > 0:
+                        reasoning_out.append(text[pos:size - partial_close])
+                        self.pending = text[size - partial_close:]
+                    else:
+                        reasoning_out.append(text[pos:])
+                    break
+                reasoning_out.append(text[pos:close_idx])
+                pos = close_idx + len(close_tag)
+                self.in_thinking = False
+                self.active_tag = None
+                continue
+
+            open_match = _THINK_ANY_OPEN_RE.search(text, pos)
+            close_match = _THINK_STRAY_CLOSE_RE.search(text, pos)
+            open_idx = open_match.start() if open_match else -1
+            close_idx = close_match.start() if close_match else -1
+
+            if close_idx >= 0 and (open_idx < 0 or close_idx < open_idx):
+                content_out.append(text[pos:close_idx])
+                pos = close_match.end()
+                continue
+
+            if open_idx < 0:
+                partial = _max_think_prefix_len(text[pos:])
+                if partial > 0:
+                    content_out.append(text[pos:size - partial])
+                    self.pending = text[size - partial:]
+                else:
+                    content_out.append(text[pos:])
+                break
+
+            content_out.append(text[pos:open_idx])
+            tag_name = open_match.group(1).lower()
+            tag_end = text.find(">", open_match.end())
+            if tag_end < 0:
+                self.pending = text[open_idx:]
+                break
+            pos = tag_end + 1
+            self.in_thinking = True
+            self.active_tag = tag_name
+
+        return "".join(content_out), "".join(reasoning_out)
+
+    def flush(self):
+        if not self.pending:
+            return "", ""
+        leftover = self.pending
+        self.pending = ""
+        if self.in_thinking:
+            return "", leftover
+        lower = leftover.lower()
+        if any(lower.startswith(f"<{name}") for name in THINK_TAG_NAMES):
+            return "", ""
+        return leftover, ""
 
 
 def _extract_json_object(raw):
@@ -463,6 +675,20 @@ def _normalize_tool_payload(payload, tool_name=None):
     if not isinstance(payload, dict):
         return None
 
+    # 当外层标签属性已显式指定 tool_name（如 <tool_call name="create_user">{...}</tool_call>）时，
+    # 优先信任属性名，避免 JSON 里的 "name" 字段或单键对象被误判为工具名。
+    if tool_name:
+        if (
+            "name" in payload
+            and _clean_tool_name(str(payload["name"])) == tool_name
+            and "arguments" in payload
+        ):
+            arguments = payload["arguments"]
+            if tool_name == "Bash" and isinstance(arguments, str):
+                arguments = {"command": arguments}
+            return {"name": tool_name, "arguments": arguments}
+        return {"name": tool_name, "arguments": payload}
+
     if "name" in payload:
         name = _clean_tool_name(payload["name"])
         if "arguments" in payload:
@@ -483,34 +709,67 @@ def _normalize_tool_payload(payload, tool_name=None):
         if cleaned_name and isinstance(candidate_args, dict):
             return {"name": cleaned_name, "arguments": candidate_args}
 
-    if tool_name:
-        return {"name": tool_name, "arguments": payload}
-
     return None
 
 
 def _parse_malformed_named_tool_payload(raw, tool_name=None):
-    """Recover common model-emitted JSON with unescaped quotes inside Bash command."""
+    """Recover common model-emitted JSON with unescaped quotes inside string args.
+
+    Supports both ``{"name": ..., "arguments": {...}}`` and
+    ``{"call": ..., "arguments": {...}}``, and handles sibling arguments after
+    ``command`` / ``content`` / ``new_string`` / ``newString`` where naive
+    quote-repair fails on inner quotes such as ``m["call"]``, ``["a","b"]``, or
+    triple-quoted/Markdown code blocks.
+    """
     normalized = raw.strip()
     name = tool_name
     if not name:
-        name_match = re.search(r'"name"\s*:\s*"([^"]+)"', normalized)
+        name_match = re.search(r'"(?:name|call)"\s*:\s*"([^"]+)"', normalized)
         if name_match:
             name = _clean_tool_name(name_match.group(1))
     if not name or '"arguments"' not in normalized:
         return None
 
-    command_match = re.search(r'"command"\s*:\s*"', normalized, re.DOTALL)
-    if not command_match:
-        return None
+    for key in ("command", "content", "newString", "new_string", "code", "script", "expression", "source"):
+        field_match = re.search(rf'"{key}"\s*:\s*"', normalized, re.DOTALL)
+        if not field_match:
+            continue
 
-    tail = normalized[command_match.end():]
-    value_match = re.match(r'(?s)(.*)"\s*}\s*}?\s*$', tail)
-    if not value_match:
-        return None
+        # 尽量保留该字段之前的其它简单字段（如 path）。
+        pre_args = {}
+        args_start_m = re.search(r'"arguments"\s*:\s*\{', normalized)
+        if args_start_m and args_start_m.end() < field_match.start():
+            prefix_slice = normalized[args_start_m.end():field_match.start()].strip().rstrip(",").strip()
+            if prefix_slice:
+                parsed_prefix = _load_relaxed_json("{" + prefix_slice + "}")
+                if isinstance(parsed_prefix, dict):
+                    pre_args = parsed_prefix
 
-    command = value_match.group(1).replace('\\"', '"')
-    return {"name": name, "arguments": {"command": command}}
+        tail = normalized[field_match.end():]
+        # 情况 A：该字段后面还有其他同级字段，例如 `, "description": "...", "run_in_background": true}}`
+        sibling_match = re.search(
+            r'"\s*,\s*(?="[A-Za-z_][A-Za-z0-9_]*"\s*:)',
+            tail,
+        )
+        if sibling_match:
+            value = tail[:sibling_match.start()].replace('\\"', '"')
+            rest = tail[sibling_match.end():].strip()
+            extra_args = {}
+            rest_trimmed = re.sub(r'(?:\s*\}){1,4}\s*$', '', rest)
+            parsed_rest = _load_relaxed_json("{" + rest_trimmed + "}")
+            if isinstance(parsed_rest, dict):
+                extra_args = parsed_rest
+            return {"name": name, "arguments": {**pre_args, key: value, **extra_args}}
+
+        # 情况 B：该字段是最后一个字段（同时容忍 1-2 个多余闭合 `}`）。
+        value_match = re.match(r'(?s)(.*)"(?:\s*\}){1,4}\s*$', tail)
+        if not value_match:
+            continue
+
+        value = value_match.group(1).replace('\\"', '"')
+        return {"name": name, "arguments": {**pre_args, key: value}}
+
+    return None
 
 
 def _parse_tagged_arguments(raw, tool_name=None):
@@ -776,15 +1035,28 @@ def _clean_remaining_text(text, keep_action_fence=False):
     cleaned = re.sub(r'</?tool_calls\b[^>]*>', '', cleaned)
     cleaned = re.sub(r'</?tool_\d+>', '', cleaned)
     cleaned = re.sub(r'</?tool_utils\b[^>]*>', '', cleaned)
+    cleaned = re.sub(r'(?:::\s*)?</?action>', '', cleaned, flags=re.IGNORECASE)
+    cleaned = re.sub(r'</?arg_(?:key|value)>', '', cleaned, flags=re.IGNORECASE)
+    cleaned = re.sub(r'<pre>\s*</pre>', '', cleaned, flags=re.IGNORECASE)
+    cleaned = GLM_EOS_HALLUCINATION_RE.sub('', cleaned)
     cleaned = KIMI_WRAPPER_TAG_RE.sub('', cleaned)
     cleaned = strip_dsml_tags(cleaned)
-    cleaned = cleaned.replace('</think>', '')
+    cleaned = _THINK_STRAY_CLOSE_RE.sub('', cleaned)
     cleaned = re.sub(r'^\s*\[\]\s*$', '', cleaned, flags=re.MULTILINE)
     if not keep_action_fence:
-        cleaned = re.sub(r'(?m)^\s*```action\s*$', '', cleaned)
+        cleaned = re.sub(r'(?m)^\s*`{3,}action\s*$', '', cleaned)
     cleaned = re.sub(r'\n{3,}', '\n\n', cleaned)
     cleaned = cleaned.strip()
     return cleaned or None
+
+
+def strip_unparsed_action_fence(text):
+    """Strip an unparsed ```action opening line and its matching trailing ``` fence."""
+    if not text:
+        return None
+    cleaned = re.sub(r'(?im)^[ \t]*```action[ \t]*\r?\n?', '', text)
+    cleaned = re.sub(r'\r?\n?[ \t]*```[ \t]*$', '', cleaned)
+    return _clean_remaining_text(cleaned)
 
 
 def _extract_function_style_calls(cleaned, allowed_tool_names):
@@ -964,6 +1236,27 @@ def _extract_invoke_xml_calls(cleaned, allowed_tool_names):
     return tool_calls, _clean_remaining_text("".join(remaining_parts))
 
 
+def _infer_action_tool_name(payload, allowed_tool_names):
+    """当 ```action 内漏写 "call" 包裹直接写了参数对象时，按唯一参数签名推断工具名。"""
+    if not allowed_tool_names or not isinstance(payload, dict):
+        return None
+    if "command" in payload:
+        for cand in ("shell", "Bash", "bash"):
+            if cand in allowed_tool_names:
+                return cand
+    if "cmd" in payload and "exec_command" in allowed_tool_names:
+        return "exec_command"
+    if "CommandLine" in payload and "run_command" in allowed_tool_names:
+        return "run_command"
+    if "oldString" in payload and "newString" in payload and "edit" in allowed_tool_names:
+        return "edit"
+    if "old_string" in payload and "new_string" in payload and "Edit" in allowed_tool_names:
+        return "Edit"
+    if "Target" in payload and "Replacement" in payload and "Path" in payload and "edit_file" in allowed_tool_names:
+        return "edit_file"
+    return None
+
+
 def _parse_action_payload(payload, allowed_tool_names, log_prefix="action"):
     """把 {"call": name, "arguments": {...}} 对象规范化为 OpenAI tool_call。"""
     if not isinstance(payload, dict):
@@ -978,11 +1271,19 @@ def _parse_action_payload(payload, allowed_tool_names, log_prefix="action"):
             return None
         return normalized
     if "call" not in payload:
+        inferred = _infer_action_tool_name(payload, allowed_tool_names)
+        if inferred:
+            logger.info("Inferred %s tool name=%s from argument keys=%s", log_prefix, inferred, list(payload.keys()))
+            return {"name": inferred, "arguments": payload}
         return None
     raw_name = payload.get("call")
     if isinstance(raw_name, dict):
         raw_name = raw_name.get("name")
-    arguments = payload.get("arguments", payload.get("args", {}))
+    if "arguments" in payload or "args" in payload:
+        arguments = payload.get("arguments", payload.get("args", {}))
+    else:
+        # 兼容 chatglm 扁平格式：{"call":"Write","file_path":"...","content":"..."}
+        arguments = {k: v for k, v in payload.items() if k != "call"}
     if isinstance(arguments, str):
         parsed = _load_relaxed_json(arguments)
         arguments = parsed if isinstance(parsed, dict) else {"raw": arguments}
@@ -997,27 +1298,308 @@ def _parse_action_payload(payload, allowed_tool_names, log_prefix="action"):
     return {"name": name, "arguments": _coerce_tool_arguments(name, arguments)}
 
 
-def _extract_action_fenced_calls(cleaned, allowed_tool_names):
-    """解析 Markdown ```action 围栏块（可多个，可混合正文）。"""
-    matches = list(ACTION_FENCE_BLOCK_RE.finditer(cleaned))
-    spans = [(m.start(), m.end()) for m in matches]
-    entries = [m.group(1) for m in matches]
-    tail = cleaned[spans[-1][1]:] if spans else cleaned
-    tail_lower = tail.lower()
-    fence_at = tail_lower.find("```action")
-    if fence_at >= 0 and "```" not in tail_lower[fence_at + len("```action"):]:
-        unclosed = ACTION_FENCE_UNCLOSED_RE.search(tail)
-        if unclosed:
-            base = spans[-1][1] if spans else 0
-            spans.append((base + unclosed.start(), base + unclosed.end()))
-            entries.append(unclosed.group(1))
+def _repair_action_body(raw_body):
+    """修复 ```action 块内的常见模型畸形：
+    1) 双围栏缺 `{`：```call":"Tool",...}} -> {"call":"Tool",...}
+    2) GLM 原生标签混入：</arg_value><arg_key>file_path":"..." -> ", "file_path":"..."
+    3) 逗号后键名缺左引号："\t,file_path":"..." -> ", "file_path":"..."
+    4) 末尾 `}}` 前漏右引号：{"call":"Bash","arguments":{"command":"... 'x' }} -> ... 'x' "}}
+    """
+    stripped = raw_body.strip()
+    if stripped.startswith("```"):
+        m = re.match(r'^`{3,}\s*("?call"?\s*:.*)$', stripped, re.DOTALL | re.IGNORECASE)
+        if m:
+            tail = m.group(1)
+            if not tail.startswith('"'):
+                tail = '"' + tail
+            stripped = "{" + tail
+    if "</arg_value>" in stripped or "<arg_key>" in stripped:
+        stripped = re.sub(
+            r'</arg_value>\s*<arg_key>\s*"?([A-Za-z_][A-Za-z0-9_]*)"?\s*:',
+            r'", "\1":',
+            stripped,
+            flags=re.IGNORECASE,
+        )
+        stripped = re.sub(r'</?arg_(?:key|value)>', '', stripped, flags=re.IGNORECASE)
+    # 逗号后紧跟未加左引号的键名（如 `"\t,file_path":`）
+    stripped = re.sub(
+        r'"([ \t\r\n]*),([ \t]*)([A-Za-z_][A-Za-z0-9_]*)"\s*:',
+        r'", "\3":',
+        stripped,
+    )
+    # 若整体解析失败且结尾为 `}}`（或 `}`）前缺右引号，补上右引号再试
+    if stripped.startswith("{") and _load_relaxed_json(stripped) is None:
+        m_end = re.search(r'([^"\\}])(\s*\}+\s*)$', stripped)
+        if m_end:
+            candidate = stripped[:m_end.start(2)] + '"' + m_end.group(2)
+            if _load_relaxed_json(candidate) is not None:
+                stripped = candidate
+    return stripped
+
+
+def _extract_bash_fence_in_action(raw_body, allowed_tool_names):
+    """当 ```action 块内直接写了 ```bash 脚本而非 JSON 时，安全回退为 Bash 调用。"""
+    bash_name = None
+    if allowed_tool_names:
+        for cand in ("Bash", "bash", "shell"):
+            if cand in allowed_tool_names:
+                bash_name = cand
+                break
+    else:
+        bash_name = "Bash"
+    if not bash_name:
+        return None
+    m = ACTION_BASH_FENCE_RE.match(raw_body)
+    if not m:
+        return None
+    script = m.group(1).strip()
+    if not script:
+        return None
+    logger.info("Recovered raw bash fence inside ```action block as %s call", bash_name)
+    return {"name": bash_name, "arguments": {"command": script}}
+
+
+def _scan_action_fence_end(text, body_start):
+    """从 body_start 起逐行扫描 ```action 闭合围栏，严格忽略 <<<RAW ... RAW>>> 内部的三反引号。
+
+    返回 (close_line_start, close_line_end)；若直到 EOF 仍未遇到闭合围栏，返回 (None, len(text))。
+    """
+    pos = body_start
+    length = len(text)
+    in_raw = False
+    while pos < length:
+        nl = text.find("\n", pos)
+        line_end = (nl + 1) if nl >= 0 else length
+        line = text[pos:line_end]
+        if in_raw:
+            if HEREDOC_RAW_CLOSE_LINE_RE.match(line):
+                in_raw = False
+        else:
+            if HEREDOC_RAW_OPEN_LINE_RE.match(line):
+                in_raw = True
+            elif ACTION_FENCE_CLOSE_SINGLE_LINE_RE.match(line):
+                return pos, line_end
+        pos = line_end
+    return None, length
+
+
+def _coerce_heredoc_value(raw_val, prop_schema, is_raw=False):
+    """按工具 JSON Schema 或安全 JSON 字面量规则还原 heredoc `@arg` 参数值。"""
+    ptype = (prop_schema or {}).get("type") if isinstance(prop_schema, dict) else None
+    if isinstance(ptype, list):
+        non_null = [t for t in ptype if t != "null"]
+        ptype = non_null[0] if non_null else None
+    stripped = raw_val.strip()
+    if ptype == "string":
+        return raw_val
+    if ptype in ("object", "array"):
+        try:
+            parsed = json.loads(stripped)
+            if (ptype == "object" and isinstance(parsed, dict)) or (ptype == "array" and isinstance(parsed, list)):
+                return parsed
+        except (json.JSONDecodeError, ValueError):
+            relaxed = _load_relaxed_json(stripped)
+            if (ptype == "object" and isinstance(relaxed, dict)) or (ptype == "array" and isinstance(relaxed, list)):
+                return relaxed
+        return raw_val
+    if ptype == "boolean":
+        lowered = stripped.lower()
+        if lowered in ("true", "1", "yes"):
+            return True
+        if lowered in ("false", "0", "no"):
+            return False
+        return raw_val
+    if ptype == "integer":
+        try:
+            return int(stripped)
+        except ValueError:
+            return raw_val
+    if ptype == "number":
+        try:
+            return float(stripped)
+        except ValueError:
+            return raw_val
+    # 无 schema 时仅对单行且以 `{` 或 `[` 开头的对象/数组做安全 JSON 解析，纯字符串与 RAW 原样保留。
+    if ptype is None and not is_raw and stripped[:1] in ("{", "["):
+        try:
+            parsed = json.loads(stripped)
+            if isinstance(parsed, (dict, list)):
+                return parsed
+        except (json.JSONDecodeError, ValueError):
+            pass
+    return raw_val
+
+
+def _parse_heredoc_action_block(raw_body, allowed_tool_names, tool_schemas=None):
+    """解析 ```action 块内的 L3 `@call` / `@arg` / `<<<RAW ... RAW>>>` 语法（支持单块内多 @call）。"""
+    lines = raw_body.splitlines()
+    if not any(HEREDOC_CALL_LINE_RE.match(ln) for ln in lines):
+        return []
+
+    parsed_sections = []
+    current_name = None
+    current_args = []  # list of (key, value, is_raw)
+    i = 0
+    n = len(lines)
+
+    while i < n:
+        ln = lines[i]
+        m_call = HEREDOC_CALL_LINE_RE.match(ln)
+        if m_call:
+            if current_name is not None:
+                parsed_sections.append((current_name, current_args))
+            current_name = _clean_tool_name(m_call.group(1))
+            current_args = []
+            i += 1
+            continue
+
+        m_arg = HEREDOC_ARG_LINE_RE.match(ln)
+        if m_arg and current_name is not None:
+            key = m_arg.group(1).strip()
+            rest = m_arg.group(2).strip()
+            i += 1
+            if rest == "<<<RAW" or (not rest and i < n and lines[i].strip() == "<<<RAW"):
+                if rest != "<<<RAW":
+                    i += 1  # consume <<<RAW line
+                raw_buf = []
+                while i < n and lines[i].strip() != "RAW>>>":
+                    raw_buf.append(lines[i])
+                    i += 1
+                if i < n and lines[i].strip() == "RAW>>>":
+                    i += 1
+                current_args.append((key, "\n".join(raw_buf), True))
+            else:
+                val_lines = [rest] if rest else []
+                while i < n and not HEREDOC_ARG_LINE_RE.match(lines[i]) and not HEREDOC_CALL_LINE_RE.match(lines[i]):
+                    if lines[i].strip() == "<<<RAW":
+                        i += 1
+                        while i < n and lines[i].strip() != "RAW>>>":
+                            val_lines.append(lines[i])
+                            i += 1
+                        if i < n and lines[i].strip() == "RAW>>>":
+                            i += 1
+                        break
+                    val_lines.append(lines[i])
+                    i += 1
+                while len(val_lines) > 1 and not val_lines[-1].strip():
+                    val_lines.pop()
+                current_args.append((key, "\n".join(val_lines), False))
+            continue
+
+        i += 1
+
+    if current_name is not None:
+        parsed_sections.append((current_name, current_args))
+
+    calls = []
+    for tool_name, arg_entries in parsed_sections:
+        if not tool_name:
+            continue
+        if allowed_tool_names and tool_name not in allowed_tool_names:
+            logger.warning("Skipping disallowed heredoc action call name=%s", tool_name)
+            continue
+        schema = (tool_schemas or {}).get(tool_name) or {}
+        props = schema.get("properties") if isinstance(schema, dict) else {}
+        if not isinstance(props, dict):
+            props = {}
+        arguments = {}
+        for key, raw_val, is_raw in arg_entries:
+            arguments[key] = _coerce_heredoc_value(raw_val, props.get(key), is_raw=is_raw)
+        if schema:
+            arguments = _coerce_by_schema(arguments, schema)
+        calls.append({"name": tool_name, "arguments": arguments})
+    return calls
+
+
+def _extract_action_fenced_calls(cleaned, allowed_tool_names, tool_schemas=None):
+    """解析 Markdown ```action 围栏块（可多个，可混合正文，支持 L3 Heredoc 与 JSON 两种负载）。
+
+    - JSON 负载：使用字符串感知的大括号平衡扫描，并容忍 JSON 末尾与闭合围栏之间 1–2 个多余 `}`。
+    - Heredoc 负载：使用 `<<<RAW ... RAW>>>` 感知的行扫描，确保内嵌 ```` ```python ```` 不会提前截断外层围栏。
+    """
+    spans = []
+    entries = []
+    cursor = 0
+    length = len(cleaned)
+    while cursor < length:
+        open_match = ACTION_FENCE_OPEN_RE.search(cleaned, cursor)
+        if not open_match:
+            break
+        block_start = open_match.start()
+        body_start = open_match.end()
+        # 跳过空白找到 JSON 起始。
+        probe = body_start
+        while probe < length and cleaned[probe].isspace():
+            probe += 1
+        obj_text = None
+        obj_end = None
+        if probe < length and cleaned[probe] == "{":
+            obj_text, obj_end = _extract_balanced_brace_segment(cleaned, probe)
+        if obj_text is not None and obj_end is not None:
+            # 可选地吞掉紧随 JSON 之后的 1–2 个多余 `}` 与闭合 ``` / ```` 围栏行。
+            span_end = obj_end
+            close_m = re.match(
+                r'(?:[ \t]*\r?\n?[ \t]*\}){0,2}[ \t]*\r?\n?[ \t]*`{3,}[ \t]*(?:\r?\n|$)',
+                cleaned[obj_end:],
+            )
+            if close_m:
+                span_end = obj_end + close_m.end()
+            else:
+                extra_brace = re.match(r'(?:[ \t]*\r?\n?[ \t]*\}){1,2}[ \t]*(?:\r?\n|$)', cleaned[obj_end:])
+                if extra_brace:
+                    span_end = obj_end + extra_brace.end()
+            spans.append((block_start, span_end))
+            entries.append(obj_text)
+            cursor = span_end
+            continue
+
+        # 非 JSON / Heredoc / 平衡大括号失败：使用 RAW-aware 行扫描定位外层闭合 ```。
+        close_start, close_end = _scan_action_fence_end(cleaned, body_start)
+        if close_start is not None:
+            span_end = close_end
+            raw_seg = cleaned[body_start:close_start]
+            # 若块内是嵌套 ```bash ... ```，吞掉紧随其后的外层闭合 ``` 行。
+            if re.match(r'^\s*```(?:bash|sh|shell)\b', raw_seg, re.IGNORECASE):
+                outer_close = re.match(r'[ \t]*```[ \t]*(?:\r?\n|$)', cleaned[span_end:])
+                if outer_close:
+                    span_end += outer_close.end()
+            spans.append((block_start, span_end))
+            entries.append(raw_seg)
+            cursor = span_end
+        else:
+            spans.append((block_start, length))
+            entries.append(cleaned[body_start:])
+            cursor = length
+
     if not entries:
         return [], None
 
     tool_calls = []
     for raw_body in entries:
-        payload = _load_relaxed_json(raw_body.strip())
+        heredoc_calls = _parse_heredoc_action_block(
+            raw_body, allowed_tool_names, tool_schemas=tool_schemas
+        )
+        if heredoc_calls:
+            for call in heredoc_calls:
+                tool_calls.append({
+                    "id": f"call_{uuid.uuid4().hex[:24]}",
+                    "type": "function",
+                    "function": {
+                        "name": call["name"],
+                        "arguments": json.dumps(call.get("arguments", {}), ensure_ascii=False),
+                    },
+                })
+            continue
+
+        stripped = _repair_action_body(raw_body)
+        payload = _load_relaxed_json(stripped)
         call = _parse_action_payload(payload, allowed_tool_names, log_prefix="action-fenced") if payload else None
+        if not call:
+            malformed = _parse_malformed_named_tool_payload(stripped)
+            if malformed and (not allowed_tool_names or malformed["name"] in allowed_tool_names):
+                call = malformed
+        if not call:
+            call = _extract_bash_fence_in_action(raw_body, allowed_tool_names)
         if not call:
             continue
         tool_calls.append({
@@ -1067,7 +1649,10 @@ def _extract_json_action_calls(cleaned, allowed_tool_names):
         raw_name = payload.get("call")
         if isinstance(raw_name, dict):
             raw_name = raw_name.get("name")
-        arguments = payload.get("arguments", payload.get("args", {}))
+        if "arguments" in payload or "args" in payload:
+            arguments = payload.get("arguments", payload.get("args", {}))
+        else:
+            arguments = {k: v for k, v in payload.items() if k != "call"}
         if isinstance(arguments, str):
             parsed = _load_relaxed_json(arguments)
             arguments = parsed if isinstance(parsed, dict) else {"raw": arguments}
@@ -1101,16 +1686,23 @@ def _extract_json_action_calls(cleaned, allowed_tool_names):
     remaining_parts = []
     cursor = 0
     for start, end in spans:
-        if start > cursor:
-            remaining_parts.append(cleaned[cursor:start])
-        cursor = max(cursor, end)
+        seg_start, seg_end = start, end
+        # 只剥离紧挨着该调用对象的前置 ```json / ```action（含 3+ 反引号）与后置 ```，避免误删正文里的其它围栏块。
+        pre_fence = re.search(r'(?m)^[ \t]*`{3,}(?:json|action)?[ \t]*\r?\n?$', cleaned[cursor:start])
+        if pre_fence and pre_fence.end() == (start - cursor):
+            seg_start = cursor + pre_fence.start()
+        post_fence = re.match(r'[ \t]*\r?\n?[ \t]*`{3,}[ \t]*(?:\r?\n|$)', cleaned[end:])
+        if post_fence:
+            seg_end = end + post_fence.end()
+        if seg_start > cursor:
+            remaining_parts.append(cleaned[cursor:seg_start])
+        cursor = max(cursor, seg_end)
     if cursor < len(cleaned):
         remaining_parts.append(cleaned[cursor:])
     remaining = "".join(remaining_parts)
-    # 清理调用对象被移除后留下的空数组括号、逗号行与空 code fence 行。
+    # 清理调用对象被移除后留下的空数组括号与逗号行。
     remaining = re.sub(r"(?m)^\s*[\[\],]+\s*$", "", remaining)
-    remaining = re.sub(r"(?m)^\s*```(?:json|action)?\s*$", "", remaining)
-    return tool_calls, _clean_remaining_text(remaining)
+    return tool_calls, _clean_remaining_text(remaining, keep_action_fence=True)
 
 
 def _apply_schema_to_calls(tool_calls, tool_schemas):
@@ -1131,10 +1723,144 @@ def _apply_schema_to_calls(tool_calls, tool_schemas):
     return tool_calls
 
 
+def _extract_double_fence_call_blocks(cleaned, allowed_tool_names):
+    """兜底解析无 ```action 外壳的 ```call":"Tool","arguments":{...}} 畸形调用。"""
+    spans = []
+    tool_calls = []
+    cursor = 0
+    length = len(cleaned)
+    while cursor < length:
+        m = DOUBLE_FENCE_CALL_OPEN_RE.search(cleaned, cursor)
+        if not m:
+            break
+        start = m.start()
+        repaired_tail = _repair_action_body(cleaned[start:])
+        if not repaired_tail.startswith("{"):
+            cursor = m.end()
+            continue
+        obj_text, rel_end = _extract_balanced_brace_segment(repaired_tail, 0)
+        if not obj_text or not rel_end:
+            cursor = m.end()
+            continue
+        payload = _load_relaxed_json(obj_text)
+        call = _parse_action_payload(payload, allowed_tool_names, log_prefix="double-fence") if payload else None
+        if not call:
+            cursor = m.end()
+            continue
+        # 估算原文结束位置：repaired_tail 相对 cleaned[start:] 可能少 2-3 个前导字符
+        close_pos = cleaned.find(obj_text[-min(24, len(obj_text)):], start)
+        if close_pos >= 0:
+            end = close_pos + min(24, len(obj_text))
+        else:
+            end = min(length, start + rel_end + 3)
+        post_fence = re.match(r'[ \t]*\r?\n?[ \t]*```[ \t]*(?:\r?\n|$)', cleaned[end:])
+        if post_fence:
+            end += post_fence.end()
+        spans.append((start, end))
+        tool_calls.append({
+            "id": f"call_{uuid.uuid4().hex[:24]}",
+            "type": "function",
+            "function": {
+                "name": call["name"],
+                "arguments": json.dumps(call.get("arguments", {}), ensure_ascii=False),
+            },
+        })
+        cursor = end
+
+    if not tool_calls:
+        return [], None
+    remaining_parts = []
+    pos = 0
+    for s, e in spans:
+        if s > pos:
+            remaining_parts.append(cleaned[pos:s])
+        pos = max(pos, e)
+    if pos < length:
+        remaining_parts.append(cleaned[pos:])
+    return tool_calls, _clean_remaining_text("".join(remaining_parts), keep_action_fence=True)
+
+
+def _extract_fn_named_tool_calls(cleaned, allowed_tool_names):
+    """窄范围回退：解析 `<fn_<allowed_tool>>{...}</fn_<allowed_tool>>`（严格限定在 allowed_tool_names 内）。"""
+    if not allowed_tool_names:
+        return [], None
+
+    spans = []
+    entries = []
+    for match in FN_NAMED_BLOCK_RE.finditer(cleaned):
+        tool_name = match.group(1)
+        if tool_name.lower() == "call" or tool_name not in allowed_tool_names:
+            continue
+        spans.append((match.start(), match.end()))
+        entries.append((tool_name, match.group(2)))
+
+    tail_offset = spans[-1][1] if spans else 0
+    for match in FN_NAMED_OPEN_RE.finditer(cleaned, tail_offset):
+        tool_name = match.group(1)
+        if tool_name.lower() == "call" or tool_name not in allowed_tool_names:
+            continue
+        spans.append((match.start(), len(cleaned)))
+        entries.append((tool_name, cleaned[match.end():]))
+        break
+
+    if not entries:
+        return [], None
+
+    tool_calls = []
+    matched_spans = []
+    for (start, end), (tool_name, body) in zip(spans, entries):
+        call = _parse_tool_call_body(body.strip(), tool_name=tool_name)
+        if not call:
+            continue
+        matched_spans.append((start, end))
+        tool_calls.append({
+            "id": f"call_{uuid.uuid4().hex[:24]}",
+            "type": "function",
+            "function": {
+                "name": call["name"],
+                "arguments": json.dumps(
+                    _coerce_tool_arguments(call["name"], call.get("arguments", {})),
+                    ensure_ascii=False,
+                ),
+            },
+        })
+
+    if not tool_calls:
+        return [], None
+
+    remaining_parts = []
+    cursor = 0
+    for start, end in sorted(matched_spans):
+        if start > cursor:
+            remaining_parts.append(cleaned[cursor:start])
+        cursor = max(cursor, end)
+    if cursor < len(cleaned):
+        remaining_parts.append(cleaned[cursor:])
+    return tool_calls, _clean_remaining_text("".join(remaining_parts))
+
+
 def _run_fallback_extractors(cleaned, allowed_tool_names, tool_schemas=None):
+    fenced_calls, fenced_remaining = _extract_action_fenced_calls(
+        cleaned, allowed_tool_names, tool_schemas=tool_schemas
+    )
+    if fenced_calls:
+        combined = list(fenced_calls)
+        rem = fenced_remaining
+        # 避免并行/混合格式（fenced ```action + 裸 JSON {"call":...} 或 <action>{...}）漏掉另一条调用。
+        if rem:
+            for extra_extractor in (_extract_json_action_calls, _extract_double_fence_call_blocks):
+                if not rem:
+                    break
+                extra_calls, extra_rem = extra_extractor(rem, allowed_tool_names)
+                if extra_calls:
+                    combined.extend(extra_calls)
+                    rem = extra_rem
+        return _apply_schema_to_calls(combined, tool_schemas), rem
+
     for extractor in (
-        _extract_action_fenced_calls,
         _extract_json_action_calls,
+        _extract_double_fence_call_blocks,
+        _extract_fn_named_tool_calls,
         _extract_invoke_xml_calls,
         _extract_numbered_tool_calls,
         _extract_function_style_calls,
@@ -1362,7 +2088,7 @@ def _extract_kimi_tool_calls(cleaned, allowed_tool_names):
     return tool_calls, _clean_remaining_text("".join(remaining_parts))
 
 
-def extract_tool_calls(content, allowed_tool_names=None, tool_schemas=None):
+def extract_tool_calls(content, allowed_tool_names=None, tool_schemas=None, require_marker=False):
     cleaned = normalize_tool_call_tags(strip_think_blocks(content))
 
     if "<|open|>" in cleaned:
@@ -1382,8 +2108,20 @@ def extract_tool_calls(content, allowed_tool_names=None, tool_schemas=None):
     open_pattern = re.compile(r'<tool_call\b([^>]*)>', re.DOTALL)
     matches = list(match_pattern.finditer(cleaned))
     remaining = None
+    unclosed_tail_start = None
 
-    if not matches and '<tool_call' in cleaned:
+    if matches:
+        tail_offset = matches[-1].end()
+        tail_openings = list(open_pattern.finditer(cleaned, tail_offset))
+        if tail_openings:
+            unclosed_tail_start = tail_openings[0].start()
+            for index, opening in enumerate(tail_openings):
+                end = tail_openings[index + 1].start() if index + 1 < len(tail_openings) else len(cleaned)
+                body = cleaned[opening.end():end].strip()
+                if not body:
+                    continue
+                matches.append((opening.group(1), body))
+    elif '<tool_call' in cleaned:
         openings = list(open_pattern.finditer(cleaned))
         if openings:
             remaining = cleaned[:openings[0].start()].strip()
@@ -1396,6 +2134,10 @@ def extract_tool_calls(content, allowed_tool_names=None, tool_schemas=None):
                 matches.append((opening.group(1), body))
 
     if not matches:
+        if require_marker and find_tool_call_open(cleaned, allowed_tool_names=allowed_tool_names) < 0:
+            if "DSML" in content:
+                return None, _clean_remaining_text(cleaned) or ""
+            return None, content
         fallback_tool_calls, fallback_remaining = _run_fallback_extractors(
             cleaned,
             allowed_tool_names,
@@ -1452,7 +2194,8 @@ def extract_tool_calls(content, allowed_tool_names=None, tool_schemas=None):
         return None, content
 
     if remaining is None:
-        remaining = match_pattern.sub('', cleaned).strip()
+        base_text = cleaned[:unclosed_tail_start] if unclosed_tail_start is not None else cleaned
+        remaining = match_pattern.sub('', base_text).strip()
     if tool_schemas:
         for call in tool_calls:
             name = call["function"]["name"]

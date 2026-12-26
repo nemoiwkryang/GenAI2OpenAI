@@ -1,22 +1,55 @@
 """GenAI 网页功能：附件处理、思考开关、联网检索。"""
 import base64
 import binascii
+from collections import OrderedDict
+import hashlib
+import io
 import logging
 import mimetypes
+import threading
 import time
 import uuid
 from urllib.parse import unquote, urljoin, urlparse
 
+from PIL import Image, ImageOps, UnidentifiedImageError
 import requests
 
 from config import build_genai_headers, model_registry
 from errors import UpstreamError
-from tools.prompts import flatten_message_content, normalize_content
+from tools.prompts import (
+    coerce_mid_conversation_system_messages,
+    flatten_message_content,
+    normalize_content,
+)
 
 logger = logging.getLogger(__name__)
 BASE_URL = "https://genai.shanghaitech.edu.cn/htk"
 IMAGE_LIMIT = 20 * 1024 * 1024
 DOCUMENT_LIMIT = 10 * 1024 * 1024
+PNG_TRANSCODE_JPEG_THRESHOLD = 4 * 1024 * 1024
+MAX_IMAGE_PIXELS = 89_478_485
+
+_SUPPORTED_UPSTREAM_IMAGE_MIMES = {
+    "PNG": "image/png",
+    "JPEG": "image/jpeg",
+    "GIF": "image/gif",
+}
+_B64_WS_TABLE = str.maketrans("", "", " \t\r\n")
+_IMAGE_PASSTHROUGH_MAX_ENTRIES = 2048
+_IMAGE_CACHE_MAX_ENTRIES = 512
+_IMAGE_CACHE_MAX_CHARS = 128 * 1024 * 1024
+_IMAGE_CACHE_LOCK = threading.Lock()
+_PASSTHROUGH_HIT = object()
+# 轻量直通校验缓存：合法且无需改写的 data URL 只存 sha256(url) -> None（每条几十字节），
+# 避免 300+ 张历史 PNG/JPEG 截图把转码结果 LRU 挤爆造成每轮全量重解码抖动。
+_IMAGE_PASSTHROUGH_CACHE: OrderedDict[bytes, None] = OrderedDict()
+# 原始字节已校验直通缓存：sha256(raw) -> canonical mime（兼容相同字节但空白/MIME 不同的重复图）。
+_IMAGE_RAW_PASSTHROUGH_MIME: OrderedDict[bytes, str] = OrderedDict()
+# 改写/转码后结果缓存：sha256(raw) -> normalized data URL（仅存 WebP/BMP 转码或 MIME/base64 修复结果）。
+_IMAGE_NORMALIZE_CACHE: OrderedDict[bytes, str] = OrderedDict()
+# 原始 url 摘要到 raw 摘要的别名表：转码图二刷时直接命中，跳过 base64 解码与 Pillow。
+_IMAGE_URL_ALIAS_CACHE: OrderedDict[bytes, bytes] = OrderedDict()
+_IMAGE_CACHE_TOTAL_CHARS = 0
 
 
 def is_web_search_tool(tool):
@@ -137,14 +170,25 @@ def request_options(body, api_format, model=None, model_info=None):
     if search is not None and not isinstance(search, bool):
         raise ValueError("web_search 必须是布尔值")
     declared = any(is_web_search_tool(tool) for tool in body.get("tools") or [])
+    has_local_tools = any(
+        isinstance(tool, dict) and not is_web_search_tool(tool)
+        for tool in (body.get("tools") or [])
+    )
     tool_choice = body.get("tool_choice")
     tools_disabled = tool_choice == "none" or (isinstance(tool_choice, dict) and tool_choice.get("type") == "none")
+    selected_search = False
     if isinstance(tool_choice, dict) and tool_choice.get("type") in ("function", "tool", "custom"):
         selected_name = tool_choice.get("name") or (tool_choice.get("function") or {}).get("name")
         search_names = {tool.get("name", "web_search") for tool in body.get("tools") or [] if is_web_search_tool(tool)}
         tools_disabled = selected_name not in search_names
+        selected_search = selected_name in search_names
+    # Responses 客户端（如 Codex）常把 hosted web_search 与本地 exec_command 等工具
+    # 一起声明；若无显式搜索请求就默认开 netGo，会把每轮本地文件操作都变成联网搜索，
+    # 污染上下文、破坏 Prefix Cache 并平白增加 10s+ TTFT。
     options["netGo"] = search if search is not None else (
-        "web_search_options" in body or (declared and not tools_disabled)
+        "web_search_options" in body
+        or selected_search
+        or (declared and not tools_disabled and not (api_format == "responses" and has_local_tools))
     )
     return options
 
@@ -239,8 +283,278 @@ def upload_document(file, token, model, group):
     return result, filename
 
 
+def _lru_put_bounded(cache: OrderedDict, key, value, max_entries: int) -> None:
+    if key in cache:
+        cache.move_to_end(key)
+        cache[key] = value
+        return
+    while len(cache) >= max_entries:
+        cache.popitem(last=False)
+    cache[key] = value
+
+
+def _cache_get_by_url_digest(url_digest: bytes):
+    with _IMAGE_CACHE_LOCK:
+        if url_digest in _IMAGE_PASSTHROUGH_CACHE:
+            _IMAGE_PASSTHROUGH_CACHE.move_to_end(url_digest)
+            return _PASSTHROUGH_HIT
+        raw_digest = _IMAGE_URL_ALIAS_CACHE.get(url_digest)
+        if raw_digest is not None:
+            cached = _IMAGE_NORMALIZE_CACHE.get(raw_digest)
+            if cached is not None:
+                _IMAGE_URL_ALIAS_CACHE.move_to_end(url_digest)
+                _IMAGE_NORMALIZE_CACHE.move_to_end(raw_digest)
+                return cached
+            _IMAGE_URL_ALIAS_CACHE.pop(url_digest, None)
+        return None
+
+
+def _cache_get_normalized_image(digest: bytes):
+    with _IMAGE_CACHE_LOCK:
+        cached = _IMAGE_NORMALIZE_CACHE.get(digest)
+        if cached is not None:
+            _IMAGE_NORMALIZE_CACHE.move_to_end(digest)
+        return cached
+
+
+def _cache_get_raw_passthrough_mime(digest: bytes):
+    with _IMAGE_CACHE_LOCK:
+        mime = _IMAGE_RAW_PASSTHROUGH_MIME.get(digest)
+        if mime is not None:
+            _IMAGE_RAW_PASSTHROUGH_MIME.move_to_end(digest)
+        return mime
+
+
+def _cache_put_passthrough_image(url_digest: bytes, raw_digest: bytes, out_mime: str) -> None:
+    with _IMAGE_CACHE_LOCK:
+        _lru_put_bounded(_IMAGE_PASSTHROUGH_CACHE, url_digest, None, _IMAGE_PASSTHROUGH_MAX_ENTRIES)
+        _lru_put_bounded(_IMAGE_RAW_PASSTHROUGH_MIME, raw_digest, out_mime, _IMAGE_PASSTHROUGH_MAX_ENTRIES)
+
+
+def _cache_put_raw_passthrough_mime(raw_digest: bytes, out_mime: str) -> None:
+    with _IMAGE_CACHE_LOCK:
+        _lru_put_bounded(_IMAGE_RAW_PASSTHROUGH_MIME, raw_digest, out_mime, _IMAGE_PASSTHROUGH_MAX_ENTRIES)
+
+
+def _cache_put_normalized_image(digest: bytes, data_url: str, url_digest: bytes | None = None) -> None:
+    global _IMAGE_CACHE_TOTAL_CHARS
+    size = len(data_url)
+    if size > _IMAGE_CACHE_MAX_CHARS:
+        return
+    with _IMAGE_CACHE_LOCK:
+        existing = _IMAGE_NORMALIZE_CACHE.pop(digest, None)
+        if existing is not None:
+            _IMAGE_CACHE_TOTAL_CHARS -= len(existing)
+        while _IMAGE_NORMALIZE_CACHE and (
+            len(_IMAGE_NORMALIZE_CACHE) >= _IMAGE_CACHE_MAX_ENTRIES
+            or _IMAGE_CACHE_TOTAL_CHARS + size > _IMAGE_CACHE_MAX_CHARS
+        ):
+            _, evicted = _IMAGE_NORMALIZE_CACHE.popitem(last=False)
+            _IMAGE_CACHE_TOTAL_CHARS -= len(evicted)
+        _IMAGE_NORMALIZE_CACHE[digest] = data_url
+        _IMAGE_CACHE_TOTAL_CHARS += size
+        if url_digest is not None:
+            _lru_put_bounded(_IMAGE_URL_ALIAS_CACHE, url_digest, digest, _IMAGE_PASSTHROUGH_MAX_ENTRIES)
+
+
+def _cache_put_url_alias(url_digest: bytes, raw_digest: bytes) -> None:
+    with _IMAGE_CACHE_LOCK:
+        if raw_digest in _IMAGE_NORMALIZE_CACHE:
+            _lru_put_bounded(_IMAGE_URL_ALIAS_CACHE, url_digest, raw_digest, _IMAGE_PASSTHROUGH_MAX_ENTRIES)
+
+
+def clear_image_normalize_cache() -> None:
+    """清空图片规范化缓存（主要用于单元测试）。"""
+    global _IMAGE_CACHE_TOTAL_CHARS
+    with _IMAGE_CACHE_LOCK:
+        _IMAGE_PASSTHROUGH_CACHE.clear()
+        _IMAGE_RAW_PASSTHROUGH_MIME.clear()
+        _IMAGE_NORMALIZE_CACHE.clear()
+        _IMAGE_URL_ALIAS_CACHE.clear()
+        _IMAGE_CACHE_TOTAL_CHARS = 0
+
+
+def _prepare_transcode_image(img):
+    """将任意 Pillow 图像规范为可确定性编码的 RGB 或 RGBA，并返回 (image, is_opaque)。"""
+    try:
+        orientation = img.getexif().get(274)
+        if orientation in (2, 3, 4, 5, 6, 7, 8):
+            img = ImageOps.exif_transpose(img)
+    except Exception:
+        pass
+
+    has_alpha = img.mode in ("RGBA", "LA", "PA", "RGBa") or (
+        img.mode == "P" and "transparency" in img.info
+    )
+    if has_alpha:
+        rgba = img.convert("RGBA")
+        min_alpha, _max_alpha = rgba.getchannel("A").getextrema()
+        if min_alpha < 255:
+            return rgba, False
+        return rgba.convert("RGB"), True
+    if img.mode == "RGB":
+        return img, True
+    return img.convert("RGB"), True
+
+
+def _transcode_image_to_supported(img):
+    """确定性转码非 PNG/JPEG/GIF 栅格图为 PNG（不透明且 >4 MiB 或超 20 MiB 时回退白底 JPEG q=92）。"""
+    prepared, is_opaque = _prepare_transcode_image(img)
+    png_buf = io.BytesIO()
+    prepared.save(png_buf, format="PNG", optimize=False)
+    out_bytes = png_buf.getvalue()
+    out_mime = "image/png"
+
+    if (len(out_bytes) > PNG_TRANSCODE_JPEG_THRESHOLD and is_opaque) or len(out_bytes) >= IMAGE_LIMIT:
+        if prepared.mode == "RGBA":
+            background = Image.new("RGB", prepared.size, (255, 255, 255))
+            background.paste(prepared, mask=prepared.getchannel("A"))
+            jpeg_img = background
+        elif prepared.mode != "RGB":
+            jpeg_img = prepared.convert("RGB")
+        else:
+            jpeg_img = prepared
+        jpeg_buf = io.BytesIO()
+        jpeg_img.save(jpeg_buf, format="JPEG", quality=92, optimize=False)
+        jpeg_bytes = jpeg_buf.getvalue()
+        if len(jpeg_bytes) < len(out_bytes) or len(out_bytes) >= IMAGE_LIMIT:
+            out_bytes = jpeg_bytes
+            out_mime = "image/jpeg"
+
+    if not out_bytes or len(out_bytes) >= IMAGE_LIMIT:
+        raise ValueError("image exceeds 20 MiB limit")
+    return out_bytes, out_mime
+
+
+def _decode_and_normalize_image_data_url(url: str) -> str:
+    """解析、校验并规范化/转码 data: 图片 URL；失败时抛出确定性短原因的 ValueError。"""
+    if len(url) > IMAGE_LIMIT * 2:
+        raise ValueError("image exceeds 20 MiB limit")
+
+    url_digest = hashlib.sha256(url.encode("utf-8")).digest()
+    fast_hit = _cache_get_by_url_digest(url_digest)
+    if fast_hit is _PASSTHROUGH_HIT:
+        return url
+    if fast_hit is not None:
+        return fast_hit
+
+    header, sep, payload = url.partition(",")
+    if not sep:
+        raise ValueError("malformed image data URL")
+    tokens = [token.strip() for token in header[5:].split(";")]
+    if len(tokens) < 2 or tokens[-1].lower() != "base64":
+        raise ValueError("image data URL must be base64-encoded")
+
+    compact = payload.translate(_B64_WS_TABLE)
+    if not compact:
+        raise ValueError("empty base64 image data")
+    if len(compact) > IMAGE_LIMIT * 4 // 3 + 4:
+        raise ValueError("image exceeds 20 MiB limit")
+
+    normalized_b64 = compact.replace("-", "+").replace("_", "/")
+    rem = len(normalized_b64) % 4
+    if rem == 1:
+        raise ValueError("invalid base64 image data")
+    if rem:
+        normalized_b64 += "=" * (4 - rem)
+
+    try:
+        raw = base64.b64decode(normalized_b64, validate=True)
+    except (ValueError, binascii.Error) as exc:
+        raise ValueError("invalid base64 image data") from exc
+
+    if not raw:
+        raise ValueError("empty base64 image data")
+    if len(raw) >= IMAGE_LIMIT:
+        raise ValueError("image exceeds 20 MiB limit")
+
+    digest = hashlib.sha256(raw).digest()
+    cached = _cache_get_normalized_image(digest)
+    if cached is not None:
+        _cache_put_url_alias(url_digest, digest)
+        return cached
+
+    cached_mime = _cache_get_raw_passthrough_mime(digest)
+    if cached_mime is not None:
+        encoded = base64.b64encode(raw).decode("ascii")
+        result = f"data:{cached_mime};base64,{encoded}"
+        if result == url:
+            _cache_put_passthrough_image(url_digest, digest, cached_mime)
+        else:
+            _cache_put_normalized_image(digest, result, url_digest=url_digest)
+        return result
+
+    is_passthrough_format = False
+    try:
+        with Image.open(io.BytesIO(raw)) as probe:
+            actual_format = (probe.format or "").upper()
+            width, height = probe.size
+            if width <= 0 or height <= 0:
+                raise ValueError("unsupported or corrupt image data")
+            if width * height > MAX_IMAGE_PIXELS:
+                raise ValueError("image dimensions exceed safety limit")
+            probe.verify()
+
+        with Image.open(io.BytesIO(raw)) as img:
+            img.seek(0)
+            img.load()
+            actual_format = (img.format or actual_format).upper()
+            if actual_format in _SUPPORTED_UPSTREAM_IMAGE_MIMES:
+                out_bytes = raw
+                out_mime = _SUPPORTED_UPSTREAM_IMAGE_MIMES[actual_format]
+                is_passthrough_format = True
+            else:
+                out_bytes, out_mime = _transcode_image_to_supported(img)
+                logger.info(
+                    "transcoded image src_format=%s dst_mime=%s raw_bytes=%d out_bytes=%d",
+                    actual_format or "UNKNOWN",
+                    out_mime,
+                    len(raw),
+                    len(out_bytes),
+                )
+    except ValueError:
+        raise
+    except Image.DecompressionBombError as exc:
+        raise ValueError("image dimensions exceed safety limit") from exc
+    except (UnidentifiedImageError, OSError, SyntaxError, EOFError) as exc:
+        raise ValueError("unsupported or corrupt image data") from exc
+
+    encoded = base64.b64encode(out_bytes).decode("ascii")
+    result = f"data:{out_mime};base64,{encoded}"
+    if is_passthrough_format and result == url:
+        _cache_put_passthrough_image(url_digest, digest, out_mime)
+    else:
+        if is_passthrough_format:
+            _cache_put_raw_passthrough_mime(digest, out_mime)
+        _cache_put_normalized_image(digest, result, url_digest=url_digest)
+    return result
+
+
+def normalize_image_data_url(url, *, is_history=False):
+    """校验并规范化/转码 data: 图片 URL；非 data: URL 原样返回。
+
+    - 当前轮（is_history=False）：非法、不支持或超限图片抛出 ValueError（API 层返回 400）。
+    - 历史轮（is_history=True）：记录脱敏 warning（不打印 base64）并返回 None。
+    """
+    if not isinstance(url, str):
+        if is_history:
+            logger.warning("omitting invalid historical image reason=non_string_url")
+            return None
+        raise ValueError("invalid image URL")
+    if url[:5].lower() != "data:":
+        return url
+    try:
+        return _decode_and_normalize_image_data_url(url)
+    except ValueError as exc:
+        if is_history:
+            logger.warning("omitting invalid historical image reason=%s len=%d", exc, len(url))
+            return None
+        raise
+
+
 def prepare_request(messages, model, config, body, api_format):
     """在开始响应前完成附件处理，保留历史多模态输入并生成当前轮参数。"""
+    messages = coerce_mid_conversation_system_messages(messages)
     model_info = model_registry.get_model_info(model)
     options = request_options(body, api_format, model=model, model_info=model_info)
     # 网页每轮都发送空图片字段；历史有图片时也保持同样的请求形状。
@@ -261,11 +575,27 @@ def prepare_request(messages, model, config, body, api_format):
                 if part["type"] == "text":
                     output.append(part)
                 elif part["type"] == "image_url":
-                    image_count += 1
                     # 平台自己会读取 data URL 或公网 URL，不需要图片服务，也不需要宽高。
                     url = part["image_url"]["url"]
-                    if url.startswith("data:") and len(url) > IMAGE_LIMIT * 4 // 3 + 1024:
-                        raise ValueError("内联图片必须小于 20 MiB")
+                    if isinstance(url, str) and url[:5].lower() == "data:":
+                        if index == last_user:
+                            url = normalize_image_data_url(url, is_history=False)
+                        else:
+                            try:
+                                url = normalize_image_data_url(url, is_history=False)
+                            except ValueError as exc:
+                                logger.warning(
+                                    "omitting invalid historical image msg_index=%d reason=%s len=%d",
+                                    index,
+                                    exc,
+                                    len(url),
+                                )
+                                output.append({"type": "text", "text": f"[historical image omitted: {exc}]"})
+                                continue
+                            if url is None:
+                                output.append({"type": "text", "text": "[historical image omitted: invalid or unsupported image data]"})
+                                continue
+                    image_count += 1
                     if index == last_user:
                         images.append(url)
                     else:
