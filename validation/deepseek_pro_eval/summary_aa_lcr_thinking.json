@@ -1,0 +1,55 @@
+{
+  "model": "genai-deepseek-pro",
+  "judge_model": "gpt-5.6-luna",
+  "total": 100,
+  "correct": 87,
+  "accuracy_pct": 87.0,
+  "api_errors": 0,
+  "truncated": 0,
+  "retried_items": 0,
+  "verdict_distribution": {
+    "CORRECT": 87,
+    "INCORRECT": 13
+  },
+  "by_category": {
+    "Academia": {
+      "correct": 5,
+      "total": 5,
+      "accuracy_pct": 100.0
+    },
+    "Company_Documents": {
+      "correct": 55,
+      "total": 63,
+      "accuracy_pct": 87.3
+    },
+    "Government_Consultations": {
+      "correct": 9,
+      "total": 11,
+      "accuracy_pct": 81.82
+    },
+    "Industry_Reports": {
+      "correct": 7,
+      "total": 8,
+      "accuracy_pct": 87.5
+    },
+    "Legal": {
+      "correct": 4,
+      "total": 6,
+      "accuracy_pct": 66.67
+    },
+    "Marketing": {
+      "correct": 6,
+      "total": 6,
+      "accuracy_pct": 100.0
+    },
+    "Survey_Reports": {
+      "correct": 1,
+      "total": 1,
+      "accuracy_pct": 100.0
+    }
+  },
+  "total_prompt_tokens": 9539844,
+  "total_completion_tokens": 187579,
+  "avg_latency_s": 32.49,
+  "wall_time_s": 942.19
+}

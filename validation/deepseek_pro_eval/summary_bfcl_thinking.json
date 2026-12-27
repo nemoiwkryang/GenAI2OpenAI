@@ -1,0 +1,97 @@
+{
+  "model": "genai-deepseek-pro",
+  "total": 1240,
+  "correct": 999,
+  "overall_accuracy_pct": 80.56,
+  "macro_avg_pct": 80.25,
+  "splits": {
+    "simple": {
+      "split": "simple",
+      "total": 400,
+      "correct": 331,
+      "accuracy_pct": 82.75,
+      "api_errors": 0,
+      "bad_json": 0,
+      "truncated": 0,
+      "retried_items": 0,
+      "fail_reasons": {
+        "wrong_val": 63,
+        "missing_arg": 3,
+        "count_mismatch": 2,
+        "wrong_fn": 1
+      },
+      "anomalies": {},
+      "wall_time_s": 0.0
+    },
+    "multiple": {
+      "split": "multiple",
+      "total": 200,
+      "correct": 164,
+      "accuracy_pct": 82.0,
+      "api_errors": 0,
+      "bad_json": 0,
+      "truncated": 0,
+      "retried_items": 0,
+      "fail_reasons": {
+        "wrong_val": 27,
+        "count_mismatch": 7,
+        "missing_arg": 2
+      },
+      "anomalies": {},
+      "wall_time_s": 0.0
+    },
+    "parallel": {
+      "split": "parallel",
+      "total": 200,
+      "correct": 163,
+      "accuracy_pct": 81.5,
+      "api_errors": 0,
+      "bad_json": 0,
+      "truncated": 0,
+      "retried_items": 0,
+      "fail_reasons": {
+        "wrong_val": 25,
+        "count_mismatch": 11,
+        "missing_arg": 1
+      },
+      "anomalies": {},
+      "wall_time_s": 0.0
+    },
+    "parallel_multiple": {
+      "split": "parallel_multiple",
+      "total": 200,
+      "correct": 155,
+      "accuracy_pct": 77.5,
+      "api_errors": 0,
+      "bad_json": 0,
+      "truncated": 0,
+      "retried_items": 3,
+      "fail_reasons": {
+        "wrong_fn": 24,
+        "count_mismatch": 12,
+        "wrong_val": 9
+      },
+      "anomalies": {
+        "HTTP_503": 9,
+        "HTTP_502": 2,
+        "HTTP_429": 1
+      },
+      "wall_time_s": 21.23
+    },
+    "irrelevance": {
+      "split": "irrelevance",
+      "total": 240,
+      "correct": 186,
+      "accuracy_pct": 77.5,
+      "api_errors": 0,
+      "bad_json": 0,
+      "truncated": 0,
+      "retried_items": 0,
+      "fail_reasons": {
+        "false_call": 54
+      },
+      "anomalies": {},
+      "wall_time_s": 0.0
+    }
+  }
+}

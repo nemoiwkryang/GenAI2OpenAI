@@ -1,0 +1,96 @@
+{
+  "model": "genai-deepseek-pro",
+  "total": 1240,
+  "correct": 1004,
+  "overall_accuracy_pct": 80.97,
+  "macro_avg_pct": 80.23,
+  "splits": {
+    "simple": {
+      "split": "simple",
+      "total": 400,
+      "correct": 345,
+      "accuracy_pct": 86.25,
+      "api_errors": 0,
+      "bad_json": 0,
+      "truncated": 0,
+      "retried_items": 0,
+      "fail_reasons": {
+        "wrong_val": 50,
+        "missing_arg": 3,
+        "count_mismatch": 1,
+        "wrong_fn": 1
+      },
+      "anomalies": {},
+      "wall_time_s": 0.0
+    },
+    "multiple": {
+      "split": "multiple",
+      "total": 200,
+      "correct": 170,
+      "accuracy_pct": 85.0,
+      "api_errors": 0,
+      "bad_json": 0,
+      "truncated": 0,
+      "retried_items": 0,
+      "fail_reasons": {
+        "wrong_val": 23,
+        "count_mismatch": 4,
+        "missing_arg": 2,
+        "wrong_fn": 1
+      },
+      "anomalies": {},
+      "wall_time_s": 0.0
+    },
+    "parallel": {
+      "split": "parallel",
+      "total": 200,
+      "correct": 160,
+      "accuracy_pct": 80.0,
+      "api_errors": 0,
+      "bad_json": 0,
+      "truncated": 0,
+      "retried_items": 1,
+      "fail_reasons": {
+        "wrong_val": 28,
+        "count_mismatch": 12
+      },
+      "anomalies": {
+        "HTTP_503": 3,
+        "HTTP_502": 1
+      },
+      "wall_time_s": 1.14
+    },
+    "parallel_multiple": {
+      "split": "parallel_multiple",
+      "total": 200,
+      "correct": 154,
+      "accuracy_pct": 77.0,
+      "api_errors": 0,
+      "bad_json": 0,
+      "truncated": 0,
+      "retried_items": 0,
+      "fail_reasons": {
+        "wrong_fn": 28,
+        "wrong_val": 11,
+        "count_mismatch": 7
+      },
+      "anomalies": {},
+      "wall_time_s": 0.0
+    },
+    "irrelevance": {
+      "split": "irrelevance",
+      "total": 240,
+      "correct": 175,
+      "accuracy_pct": 72.92,
+      "api_errors": 0,
+      "bad_json": 0,
+      "truncated": 0,
+      "retried_items": 0,
+      "fail_reasons": {
+        "false_call": 65
+      },
+      "anomalies": {},
+      "wall_time_s": 0.0
+    }
+  }
+}

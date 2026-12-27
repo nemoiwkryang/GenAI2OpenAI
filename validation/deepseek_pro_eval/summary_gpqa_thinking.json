@@ -1,0 +1,63 @@
+{
+  "model": "genai-deepseek-pro",
+  "base_url": "http://127.0.0.1:8317/v1",
+  "total": 198,
+  "correct": 183,
+  "accuracy": 0.9242,
+  "accuracy_pct": 92.42,
+  "api_ok": 198,
+  "api_errors": 0,
+  "unparsed": 0,
+  "truncated_by_length": 0,
+  "by_domain": {
+    "Biology": {
+      "correct": 16,
+      "total": 19,
+      "accuracy": 0.8421
+    },
+    "Chemistry": {
+      "correct": 84,
+      "total": 93,
+      "accuracy": 0.9032
+    },
+    "Physics": {
+      "correct": 83,
+      "total": 86,
+      "accuracy": 0.9651
+    }
+  },
+  "gold_distribution": {
+    "A": 45,
+    "B": 49,
+    "C": 49,
+    "D": 55
+  },
+  "pred_distribution": {
+    "A": 48,
+    "B": 42,
+    "C": 51,
+    "D": 57
+  },
+  "finish_reason_distribution": {
+    "stop": 198
+  },
+  "tokens": {
+    "prompt_tokens": 47783,
+    "completion_tokens": 790878,
+    "total_tokens": 838661,
+    "avg_completion_tokens": 3994.3
+  },
+  "latency_s": {
+    "avg": 59.87,
+    "max": 315.73
+  },
+  "config": {
+    "seed": 42,
+    "max_tokens": 32768,
+    "temperature": 1.0,
+    "concurrency": 6,
+    "reasoning_effort": "max",
+    "top_p": 0.95
+  },
+  "wall_time_s": 2114.02
+}
