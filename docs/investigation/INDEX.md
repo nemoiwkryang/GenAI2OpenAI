@@ -100,6 +100,17 @@
 
 ---
 
+## 08 — 非 GPT 模型最大输出长度实测、账号级限流机制与并发调优
+
+- **目的**：通过本地多份课程 PDF 拼接复述压测四个免费模型的实际最大输出长度，并隔离验证 `429` 限流维度与各模型合理并发配置。
+- **核心结论**：
+  1. **上游无 16K/32K/64K 硬输出截断**：`deepseek-pro` 完整复述 22/22 份文档（**128,733** tok，`stop`）；`chatglm` 连续输出 **368,171** 上游 tok（循环后触发本地 `max_tokens=200,000` 正则保护，说明本地估算对高重复文本低估约 1.84×）；`qwen-instruct` 精确输出 **101,950** tok（`stop`）；`Kimi-k3` 输出 **46,491** tok（11/12 份文档，`stop`）。
+  2. **429 为账号级固定自然分钟窗口**：跨模型交叉探测与定速 RPM 梯度（30/45/60 均 100%，90/120 触发 429）证实所有模型共享约 **40–50 req/min** 配额（`XX:XX:00` 重置）。
+  3. **并发调优落地**：3 轮并发矩阵（**225/225** 通过）后新增 `GENAI_MODEL_CONCURRENCY_MAP=qwen-instruct=8,chatglm=8,deepseek-pro=6,kimi-k3=4`（回退 `GENAI_MODEL_CONCURRENCY=6`）。
+- **文件**：[08-output-limits-and-concurrency.md](08-output-limits-and-concurrency.md)
+
+---
+
 ## 相关文档
 
 - 仓库改动说明：[CHANGES.md](CHANGES.md)

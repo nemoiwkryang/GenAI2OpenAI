@@ -71,7 +71,8 @@ GENAI_STREAM_REASONING=1           # 越过 80 字符 1B 思考内打捞窗口�
 GENAI_EMPTY_TOOL_RETRIES=6         # 空正文 / 退化早停 / 短前言重试上限
 GENAI_RETRY_DISABLE_THINKING=1     # reasoning-only 空正文第 1 次重试即降级 thinking=False（保 Prefix Cache）
 GENAI_RETRY_REWRITE_SYSTEM=late    # 第 4 次重试起才改写 system（保护前 3 次重试的 KV Prefix Cache）
-GENAI_MODEL_CONCURRENCY=3          # 单模型并发上游请求上限
+GENAI_MODEL_CONCURRENCY=6          # 默认单模型并发上游请求上限
+GENAI_MODEL_CONCURRENCY_MAP=qwen-instruct=8,chatglm=8,deepseek-pro=6,kimi-k3=4  # 按模型覆盖并发上限
 
 # 短前言两级裁判 & L4 畸形块二跳格式救援
 GENAI_PREAMBLE_JUDGE_MODE=llm      # llm (qwen-instruct 1-token + 纯 Python A2 降级) | local | regex | off
@@ -350,6 +351,19 @@ pixi run context-probe --all
 - 实测限制来自单条长消息的载荷校验，不是模型上下文上限：`size must be between 0 and 900000` 会在单条 user message 内容超过约 900K 字符时触发；同样的内容拆成多条历史消息后可通过。不要把旧的「四个模型统一 224K」结论当作上下文窗口。
 
 EasyCLIProxyAPI（8317 → 31100）的 `shanghaitech-genai` 模型条目已按上游明确上限配置 `max-context-length`：`genai-chatglm` / `genai-deepseek-pro` 为 1,048,576，`genai-qwen-instruct` 为 524,288，`genai-kimi-k3` 为 185,978。
+
+### 非 GPT 模型最大输出长度实测（2026-12-26）
+
+使用本地多份课程 PDF 拼接复述（`thinking=False`、`stream=True`）压测实际输出上限，并完成账号级限流与 3 轮并发基准（详见 [docs/investigation/08-output-limits-and-concurrency.md](docs/investigation/08-output-limits-and-concurrency.md)）：
+
+| 模型 | 输入 Token | 请求 `max_tokens` | 实测输出 Token（上游） | `finish_reason` | 文档复述进度 | 解码速度 |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| `deepseek-pro` | 130,536 | 200,000 | **128,733** | `stop` | **22 / 22**（98.2% 唯一） | 252.5 tok/s |
+| `chatglm` | 136,381 | 200,000 | **368,171**\* | `length`\* | 13 / 22（41.7% 唯一） | 601.5 tok/s |
+| `qwen-instruct` | 145,643 | 200,000 | **101,950** | `stop` | 13 / 20（87.7% 唯一） | 489.2 tok/s |
+| `Kimi-k3` | 62,223 | 115,000 | **46,491** | `stop` | 11 / 12（98.9% 唯一） | 61.9 tok/s |
+
+> \* `chatglm` 在第 13 份文档后进入循环，上游未截断；最终触发本地代理正则 `max_tokens=200,000` 保护返回 `length`（表明本地正则估算对高重复文本低估约 1.84×）。四款免费模型均**不存在 16K/32K/64K 的硬输出截断**。
 
 ## 速度基准工具
 

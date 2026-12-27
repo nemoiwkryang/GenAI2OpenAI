@@ -104,6 +104,27 @@ def test_iter_genai_stream_emits_string_error_when_not_rate_limit(monkeypatch):
     assert events[0]["upstream_status"] == 200
 
 
+def test_per_model_concurrency_defaults_and_env_override(monkeypatch):
+    from provider.genai import _get_model_concurrency
+
+    monkeypatch.delenv("GENAI_MODEL_CONCURRENCY", raising=False)
+    monkeypatch.delenv("GENAI_MODEL_CONCURRENCY_MAP", raising=False)
+    assert _get_model_concurrency("qwen-instruct") == 8
+    assert _get_model_concurrency("chatglm") == 8
+    assert _get_model_concurrency("deepseek-pro") == 6
+    assert _get_model_concurrency("Kimi-k3") == 4
+    assert _get_model_concurrency("other-model") == 6
+
+    monkeypatch.setenv("GENAI_MODEL_CONCURRENCY_MAP", "deepseek-pro=10,kimi-k3:2")
+    monkeypatch.setenv("GENAI_MODEL_CONCURRENCY", "5")
+    assert _get_model_concurrency("deepseek-pro") == 10
+    assert _get_model_concurrency("Kimi-k3") == 2
+    assert _get_model_concurrency("chatglm") == 5
+
+    monkeypatch.setenv("GENAI_MODEL_CONCURRENCY_MAP", "off")
+    assert _get_model_concurrency("qwen-instruct") == 5
+
+
 def test_stream_with_tools_retries_once_on_empty_content(monkeypatch):
     from provider.genai import stream_genai_response_with_tools
 

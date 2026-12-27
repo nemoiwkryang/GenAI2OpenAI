@@ -58,13 +58,54 @@ _SEMAPHORE_LOCK = threading.Lock()
 _MODEL_SEMAPHORES: dict[tuple[str, int], threading.Semaphore] = {}
 
 
-def _get_model_concurrency() -> int:
-    raw = os.environ.get("GENAI_MODEL_CONCURRENCY", "3")
+DEFAULT_MODEL_CONCURRENCY_MAP = {
+    "qwen-instruct": 8,
+    "chatglm": 8,
+    "deepseek-pro": 6,
+    "kimi-k3": 4,
+}
+
+
+def _parse_model_concurrency_map(raw: str) -> dict[str, int]:
+    result: dict[str, int] = {}
+    for item in raw.split(","):
+        part = item.strip()
+        if not part or ("=" not in part and ":" not in part):
+            continue
+        sep = "=" if "=" in part else ":"
+        name, val = part.split(sep, 1)
+        key = name.strip().lower()
+        if not key:
+            continue
+        try:
+            limit = int(val.strip())
+        except ValueError:
+            continue
+        if limit > 0:
+            result[key] = limit
+    return result
+
+
+def _get_model_concurrency(model: str | None = None) -> int:
+    """获取单模型并发上限：优先 GENAI_MODEL_CONCURRENCY_MAP / 默认表，否则回退 GENAI_MODEL_CONCURRENCY。"""
+    if model:
+        model_key = str(model).strip().lower()
+        raw_map = os.environ.get("GENAI_MODEL_CONCURRENCY_MAP")
+        if raw_map is None:
+            if model_key in DEFAULT_MODEL_CONCURRENCY_MAP:
+                return DEFAULT_MODEL_CONCURRENCY_MAP[model_key]
+        else:
+            raw_stripped = raw_map.strip()
+            if raw_stripped and raw_stripped.lower() not in ("0", "off", "false", "none"):
+                parsed = _parse_model_concurrency_map(raw_stripped)
+                if model_key in parsed:
+                    return parsed[model_key]
+    raw = os.environ.get("GENAI_MODEL_CONCURRENCY", "6")
     try:
         value = int(raw)
     except ValueError:
-        return 3
-    return value if value > 0 else 3
+        return 6
+    return value if value > 0 else 6
 
 
 def _get_rate_limit_retries() -> int:
@@ -181,7 +222,7 @@ def _looks_like_quota_message(message: str) -> bool:
 
 
 def _get_model_semaphore(model: str) -> threading.Semaphore | None:
-    limit = _get_model_concurrency()
+    limit = _get_model_concurrency(model)
     if limit <= 0:
         return None
     key = (model, limit)
