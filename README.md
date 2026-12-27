@@ -302,6 +302,17 @@ Pi 0.85.1 屏蔽用户插件后的真实验证见 [PI_REAL_WORLD_VALIDATION.md](
 | **BFCL v3 AST** (1,240) | **80.97%**（宏 80.23%） | 80.56%（宏 **80.25%**） | 82 → **151** | — | — |
 
 > \* MMMU-Pro 开思考含 38 题达 `max_tokens=16384` 截断；全部 3,268 题两组配置最终 0 API 报错，BFCL `bad_json=0`。
+
+| 基准 | 模式 | Total Output Tokens | Avg | P50 | P95 | Max | 含 RC |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **GPQA Diamond** (198) | no-think | 115,263 | 582.1 | 453 | 1,466 | 2,611 | 0 / 198 |
+| **GPQA Diamond** (198) | `max` | **790,878** | **3,994.3** | 1,767 | 19,478 | 31,343 | 198 / 198 |
+| **AA-LCR v1.1** (100) | no-think | 20,554 | 205.5 | 152 | 499 | 879 | 0 / 100 |
+| **AA-LCR v1.1** (100) | `max` | **187,579** | **1,875.8** | 993 | 6,085 | 11,056 | 100 / 100 |
+| **MMMU-Pro** (1,730) | no-think | 665,692 | 384.8 | 212 | 1,319 | 4,499 | 0 / 1,730 |
+| **MMMU-Pro** (1,730) | `max` | **5,323,749** | **3,077.3** | 982 | 14,312 | 18,116 | 1,730 / 1,730 |
+| **BFCL v3 AST** (1,240) | no-think | 101,945 | 82.2 | 58 | 176 | 768 | — |
+| **BFCL v3 AST** (1,240) | `max` | **187,475** | **151.2** | 108 | 410 | 2,006 | — |
 - 工具调用桥接演进（445 + 200 次实测）、TTFT 优化与模拟 Prefix Cache 设计：[docs/investigation/07-bridge-ttft-and-cache-optimization.md](docs/investigation/07-bridge-ttft-and-cache-optimization.md)
 - 完整变更日志：[CHANGELOG.md](CHANGELOG.md)
 - **兼容 GenAI 原生 DSML 标记**：部分模型会自行输出 `<｜DSML｜tool_call>`、`<｜DSML｜call>`、`<｜DSML｜_call>`、`<｜DSML｜ name="Tool">` 等 DSML 变体，代理会统一归一化为 `<tool_call>` 再解析；标签内的参数同时兼容 JSON 与 Python 字面量（单引号、`True`/`None`）。模型输出严重残缺时仍可能解析失败。
