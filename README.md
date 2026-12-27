@@ -292,7 +292,16 @@ Pi 0.85.1 屏蔽用户插件后的真实验证见 [PI_REAL_WORLD_VALIDATION.md](
 ## 技术文档与调查报告
 
 - 调查报告总索引：[docs/investigation/INDEX.md](docs/investigation/INDEX.md)
-- **`genai-deepseek-pro` 公开基准与 Output Tokens 评测（2026-12-27）**：[BENCH_deepseek_pro_eval.md](BENCH_deepseek_pro_eval.md)（原始汇总 JSON 见 [`validation/deepseek_pro_eval/`](validation/deepseek_pro_eval/)）。开启 `reasoning_effort="max"` 后：**GPQA Diamond 92.42%**（均 3,994 tok）、**AA-LCR v1.1 87.00%**（均 1,876 tok）、**MMMU-Pro 81.39%**（10 选 1，均 3,077 tok，含 38 题 16k 截断）、**BFCL v3 AST 80.56%**（宏平均 80.25%，均 151 tok，0 非法 JSON）。
+- **`genai-deepseek-pro` 公开基准与 Output Tokens 评测（2026-12-27）**：详见 [BENCH_deepseek_pro_eval.md](BENCH_deepseek_pro_eval.md)（原始汇总 JSON 见 [`validation/deepseek_pro_eval/`](validation/deepseek_pro_eval/)）。
+
+| 基准 | 无思考（默认） | 开思考（`reasoning_effort="max"`） | 均 Output Tokens（无思考 → `max`） | 公开 `V4.1-Flash-1017` | 公开 `V4.1-Flash-1214` |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **GPQA Diamond** (198) | 75.76% | **92.42%** | 582 → **3,994** | ~90.9% | ~92.2% |
+| **AA-LCR v1.1** (100) | 59.00% | **87.00%** | 206 → **1,876** | ~84.0% | — |
+| **MMMU-Pro** (1,730, 10 选 1) | 72.60% | **81.39%**\* | 385 → **3,077** | ~56.5%–77.0% | ~82.3% |
+| **BFCL v3 AST** (1,240) | **80.97%**（宏 80.23%） | 80.56%（宏 **80.25%**） | 82 → **151** | — | — |
+
+> \* MMMU-Pro 开思考含 38 题达 `max_tokens=16384` 截断；全部 3,268 题两组配置最终 0 API 报错，BFCL `bad_json=0`。
 - 工具调用桥接演进（445 + 200 次实测）、TTFT 优化与模拟 Prefix Cache 设计：[docs/investigation/07-bridge-ttft-and-cache-optimization.md](docs/investigation/07-bridge-ttft-and-cache-optimization.md)
 - 完整变更日志：[CHANGELOG.md](CHANGELOG.md)
 - **兼容 GenAI 原生 DSML 标记**：部分模型会自行输出 `<｜DSML｜tool_call>`、`<｜DSML｜call>`、`<｜DSML｜_call>`、`<｜DSML｜ name="Tool">` 等 DSML 变体，代理会统一归一化为 `<tool_call>` 再解析；标签内的参数同时兼容 JSON 与 Python 字面量（单引号、`True`/`None`）。模型输出严重残缺时仍可能解析失败。
